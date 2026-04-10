@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Security Operations: SOAR vs XDR | Multi-Cloud Detection & Response</title>
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<nav class="topnav">
+  <div class="brand">SECURITY OPERATIONS: SOAR vs XDR</div>
+  <div class="links">
+    <a href="#overview">Overview</a>
+    <a href="#architecture">Architecture</a>
+    <a href="#cloud-map">Cloud Map</a>
+    <a href="#soar">SOAR</a>
+    <a href="#xdr">XDR</a>
+    <a href="#compare">Compare</a>
+    <a href="#siem">SIEM</a>
+    <a href="#project">Project</a>
+    <a href="#stories">Stories</a>
+    <a href="#zero-trust">Zero Trust</a>
+    <a href="#incident">Incident</a>
+    <a href="#terraform">Terraform</a>
+    <a href="#k8s-sec">K8s Sec</a>
+    <a href="#api-sec">API Sec</a>
+    <a href="#interviews">Interviews</a>
+    <a href="#qa">30 Q&amp;A</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <h1>Security Operations: SOAR vs XDR</h1>
+  <p class="sub">Multi-Cloud Detection &amp; Response &mdash; SIEM, SOAR, XDR across AWS, GCP, Azure. Real project scenarios, 30 Q&amp;As, zero-trust architecture, incident playbooks.</p>
+  <div class="pills">
+    <span class="pill pill-aws">GuardDuty</span>
+    <span class="pill pill-gcp">SCC / Chronicle</span>
+    <span class="pill pill-az">Defender / Sentinel</span>
+    <span class="pill" style="color:var(--red);border-color:var(--red)">SOAR</span>
+    <span class="pill" style="color:var(--orange);border-color:var(--orange)">XDR</span>
+    <span class="pill" style="color:var(--purple);border-color:var(--purple)">SIEM</span>
+  </div>
+</header>
+
+<!-- ===== 1. OVERVIEW ===== -->
+<section id="overview">
+<div class="wrap">
+  <div class="sec-hdr">
+    <div class="ico" style="background:linear-gradient(135deg,var(--red),var(--orange))">&#128274;</div>
+    <div><h2>Concept Overview</h2><p>Why security operations exists, the three pillars, and how they work together</p></div>
+  </div>
+
+  <div class="diagram" style="margin-bottom:1.25rem">
+    <div class="lbl">The Three Pillars of Security Operations</div>
+    <div class="g3" style="margin-top:.75rem">
+      <div class="d-col" style="align-items:center">
+        <div class="d-node n-purple" style="min-width:200px;padding:1rem"><div class="d-icon" style="font-size:1.5rem">&#128247;</div><div class="d-label">SIEM</div><div class="d-sub">Security camera system<br>Collects &amp; correlates logs from everywhere<br><strong>Splunk / Sentinel / Chronicle</strong></div></div>
+      </div>
+      <div class="d-col" style="align-items:center">
+        <div class="d-node n-orange" style="min-width:200px;padding:1rem"><div class="d-icon" style="font-size:1.5rem">&#128373;</div><div class="d-label">XDR</div><div class="d-sub">The detective<br>Finds attacker across cameras (domains)<br><strong>CrowdStrike / Defender XDR / Cortex</strong></div></div>
+      </div>
+      <div class="d-col" style="align-items:center">
+        <div class="d-node n-red" style="min-width:200px;padding:1rem"><div class="d-icon" style="font-size:1.5rem">&#128680;</div><div class="d-label">SOAR</div><div class="d-sub">The SWAT team<br>Executes response playbooks in seconds<br><strong>XSOAR / Splunk SOAR / Sentinel</strong></div></div>
+      </div>
+    </div>
+    <div class="d-arrow-down" style="margin:.5rem 0">&#8595; They work together</div>
+    <div class="flow-h">
+      <div class="fs" style="border-color:var(--purple)">SIEM: Collect &amp; Store</div><span class="fa">&#10132;</span>
+      <div class="fs" style="border-color:var(--orange)">XDR: Detect &amp; Correlate</div><span class="fa">&#10132;</span>
+      <div class="fs" style="border-color:var(--red)">SOAR: Respond &amp; Automate</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Where Security Ops Sits in the Stack</h3>
+    <p>Security operations is a <strong>cross-cutting concern</strong> touching every layer &mdash; but with its own dedicated tooling for <strong>detection</strong>, <strong>investigation</strong>, <strong>response</strong>, and <strong>automation</strong>. Attackers don't stay in one domain &mdash; they move laterally: compromise a laptop (endpoint), steal cloud credentials (identity), enumerate S3 buckets (cloud), exfiltrate data (network). No single tool sees the full chain.</p>
+  </div>
+</div>
+</section>
+
+<!-- ===== 2. ARCHITECTURE ===== -->
+<section id="architecture">
+<div class="wrap">
+  <div class="sec-hdr">
+    <div class="ico" style="background:linear-gradient(135deg,var(--blue),var(--cyan))">&#9741;</div>
+    <div><h2>Security Operations Architecture</h2><p>Full telemetry-to-response flow across all three clouds</p></div>
+  </div>
+
+  <div class="diagram">
+    <div class="lbl">Telemetry Sources &#8594; SIEM &#8594; XDR &#8594; SOAR &#8594; Response</div>
+
+    <!-- Telemetry Sources -->
+    <div class="d-bracket" style="margin-top:.75rem;border-color:rgba(139,92,246,.3)">
+      <span class="d-bracket-label" style="color:var(--purple)">Telemetry Sources</span>
+      <div class="d-row" style="gap:.4rem;flex-wrap:wrap">
+        <div class="d-node n-aws"><div class="d-label">CloudTrail</div><div class="d-sub">API audit logs</div></div>
+        <div class="d-node n-aws"><div class="d-label">VPC Flow Logs</div><div class="d-sub">Network traffic</div></div>
+        <div class="d-node n-aws"><div class="d-label">EKS Audit</div><div class="d-sub">K8s API calls</div></div>
+        <div class="d-node n-gcp"><div class="d-label">Cloud Audit Logs</div></div>
+        <div class="d-node n-gcp"><div class="d-label">Apigee Analytics</div></div>
+        <div class="d-node n-az"><div class="d-label">Activity Log</div></div>
+        <div class="d-node n-az"><div class="d-label">Entra Sign-Ins</div></div>
+        <div class="d-node"><div class="d-label">Endpoints</div><div class="d-sub">CrowdStrike / Defender</div></div>
+        <div class="d-node"><div class="d-label">Identity</div><div class="d-sub">Okta / Entra</div></div>
+      </div>
+    </div>
+    <div class="d-arrow-down">&#8595; Ship logs</div>
+
+    <!-- SIEM -->
+    <div class="d-node n-purple" style="min-width:400px;margin:0 auto;display:flex;padding:1rem">
+      <div style="text-align:center;width:100%">
+        <div class="d-label" style="font-size:.85rem">SIEM Platform</div>
+        <div class="d-sub">Splunk (SPL) / Sentinel (KQL) / Chronicle (YARA-L)<br>Collect &#8594; Normalize (OCSF) &#8594; Store &#8594; Query &#8594; Compliance Dashboards</div>
+      </div>
+    </div>
+    <div class="d-arrow-down">&#8595; Feed detection</div>
+
+    <!-- XDR -->
+    <div class="d-node n-orange" style="min-width:400px;margin:0 auto;display:flex;padding:1rem">
+      <div style="text-align:center;width:100%">
+        <div class="d-label" style="font-size:.85rem">XDR Engine</div>
+        <div class="d-sub">CrowdStrike Falcon / Defender XDR / Cortex XDR<br>Cross-domain correlation &#8594; ML behavioral analytics &#8594; MITRE ATT&amp;CK mapping</div>
+      </div>
+    </div>
+    <div class="d-arrow-down">&#8595; Alert triggers</div>
+
+    <!-- SOAR -->
+    <div class="d-node n-red" style="min-width:400px;margin:0 auto;display:flex;padding:1rem">
+      <div style="text-align:center;width:100%">
+        <div class="d-label" style="font-size:.85rem">SOAR Platform</div>
+        <div class="d-sub">XSOAR / Splunk SOAR / Sentinel Playbooks<br>1. Enrich (VirusTotal, MISP) &#8594; 2. Contain (isolate, block) &#8594; 3. Notify (PagerDuty, Jira) &#8594; 4. Document</div>
+      </div>
+    </div>
+    <div class="d-arrow-down">&#8595; Execute response</div>
+
+    <!-- Response Actions -->
+    <div class="d-row" style="gap:.4rem;flex-wrap:wrap">
+      <div class="d-node n-red"><div class="d-label">Isolate Instance</div><div class="d-sub">Modify SG / disable NIC</div></div>
+      <div class="d-node n-red"><div class="d-label">Block IP/Hash</div><div class="d-sub">WAF rule / firewall</div></div>
+      <div class="d-node n-orange"><div class="d-label">Rotate Creds</div><div class="d-sub">IAM / Secret Manager</div></div>
+      <div class="d-node n-purple"><div class="d-label">Page On-Call</div><div class="d-sub">PagerDuty / Slack</div></div>
+      <div class="d-node n-cyan"><div class="d-label">Forensic Snapshot</div><div class="d-sub">EBS / Disk snapshot</div></div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ===== 3. CLOUD MAP ===== -->
+<section id="cloud-map">
+<div class="wrap">
+  <div class="sec-hdr">
+    <div class="ico" style="background:var(--green)">&#128506;</div>
+    <div><h2>Multi-Cloud Security Mapping</h2><p>Detection, identity, perimeter, and runtime security across clouds</p></div>
+  </div>
+
+  <div class="lbl">Detection &amp; Response</div>
+  <div class="tw" style="margin-bottom:1rem">
+    <table><thead><tr><th>Capability</th><th class="c-aws">AWS</th><th class="c-gcp">GCP</th><th class="c-az">Azure</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Threat detection</strong></td><td class="c-aws">GuardDuty</td><td class="c-gcp">SCC Premium</td><td class="c-az">Defender for Cloud</td></tr>
+      <tr><td><strong>Container detection</strong></td><td class="c-aws">GuardDuty for EKS</td><td class="c-gcp">SCC Container Threat</td><td class="c-az">Defender for Containers</td></tr>
+      <tr><td><strong>Vuln scanning</strong></td><td class="c-aws">Inspector</td><td class="c-gcp">Artifact Analysis</td><td class="c-az">Defender for Servers</td></tr>
+      <tr><td><strong>Security posture</strong></td><td class="c-aws">Security Hub</td><td class="c-gcp">SCC Health Analytics</td><td class="c-az">Defender Secure Score</td></tr>
+      <tr><td><strong>SIEM (native)</strong></td><td class="c-aws">Security Lake + Athena</td><td class="c-gcp">Chronicle</td><td class="c-az">Microsoft Sentinel</td></tr>
+      <tr><td><strong>SOAR (native)</strong></td><td class="c-aws">Security Hub + Step Fn + Lambda</td><td class="c-gcp">Chronicle SOAR</td><td class="c-az">Sentinel Playbooks (Logic Apps)</td></tr>
+      <tr><td><strong>XDR</strong></td><td class="c-aws">3rd party (CrowdStrike)</td><td class="c-gcp">Chronicle unified</td><td class="c-az">Microsoft Defender XDR</td></tr>
+    </tbody></table>
+  </div>
+
+  <div class="lbl">Identity &amp; Access</div>
+  <div class="tw" style="margin-bottom:1rem">
+    <table><thead><tr><th>Capability</th><th class="c-aws">AWS</th><th class="c-gcp">GCP</th><th class="c-az">Azure</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Human SSO</strong></td><td class="c-aws">IAM Identity Center + Okta</td><td class="c-gcp">Cloud Identity</td><td class="c-az">Entra ID + Conditional Access</td></tr>
+      <tr><td><strong>Just-in-time admin</strong></td><td class="c-aws">Custom elevated access</td><td class="c-gcp">PAM</td><td class="c-az">PIM</td></tr>
+      <tr><td><strong>Pod &#8594; Cloud IAM</strong></td><td class="c-aws">IRSA</td><td class="c-gcp">Workload Identity</td><td class="c-az">Workload Identity</td></tr>
+      <tr><td><strong>CI &#8594; Cloud</strong></td><td class="c-aws">OIDC &#8594; STS</td><td class="c-gcp">OIDC &#8594; WIF</td><td class="c-az">OIDC &#8594; Entra federated</td></tr>
+      <tr><td><strong>Secrets</strong></td><td class="c-aws">Secrets Manager</td><td class="c-gcp">Secret Manager</td><td class="c-az">Key Vault</td></tr>
+      <tr><td><strong>KMS</strong></td><td class="c-aws">AWS KMS</td><td class="c-gcp">Cloud KMS</td><td class="c-az">Key Vault keys</td></tr>
+    </tbody></table>
+  </div>
+
+  <div class="lbl">Perimeter &amp; Network</div>
+  <div class="tw" style="margin-bottom:1rem">
+    <table><thead><tr><th>Capability</th><th class="c-aws">AWS</th><th class="c-gcp">GCP</th><th class="c-az">Azure</th></tr></thead>
+    <tbody>
+      <tr><td><strong>WAF</strong></td><td class="c-aws">AWS WAF (ALB, CloudFront)</td><td class="c-gcp">Cloud Armor (GCLB)</td><td class="c-az">Azure WAF (Front Door)</td></tr>
+      <tr><td><strong>DDoS</strong></td><td class="c-aws">Shield Standard + Advanced</td><td class="c-gcp">Cloud Armor DDoS</td><td class="c-az">DDoS Protection</td></tr>
+      <tr><td><strong>API security</strong></td><td class="c-aws">API GW + WAF</td><td class="c-gcp">Apigee (OAuth2, JWT, Threat)</td><td class="c-az">APIM + WAF</td></tr>
+      <tr><td><strong>Private PaaS</strong></td><td class="c-aws">PrivateLink</td><td class="c-gcp">PSC</td><td class="c-az">Private Endpoints</td></tr>
+      <tr><td><strong>DLP</strong></td><td class="c-aws">Macie</td><td class="c-gcp">DLP API</td><td class="c-az">Purview</td></tr>
+    </tbody></table>
+  </div>
+
+  <div class="lbl">K8s Runtime Security</div>
+  <div class="tw">
+    <table><thead><tr><th>Capability</th><th class="c-aws">AWS</th><th class="c-gcp">GCP</th><th class="c-az">Azure</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Runtime detection</strong></td><td class="c-aws">GuardDuty for EKS / Falco</td><td class="c-gcp">SCC Container / Falco</td><td class="c-az">Defender / Falco</td></tr>
+      <tr><td><strong>Admission control</strong></td><td class="c-aws">OPA / Kyverno</td><td class="c-gcp">Binary Auth + Gatekeeper</td><td class="c-az">Azure Policy + Gatekeeper</td></tr>
+      <tr><td><strong>Image scanning</strong></td><td class="c-aws">ECR / Inspector</td><td class="c-gcp">Artifact Analysis</td><td class="c-az">Defender for Containers</td></tr>
+      <tr><td><strong>Image signing</strong></td><td class="c-aws">Cosign + Kyverno</td><td class="c-gcp">Binary Auth (Cosign)</td><td class="c-az">Notation + Ratify</td></tr>
+      <tr><td><strong>Network policies</strong></td><td class="c-aws">Calico / Cilium</td><td class="c-gcp">Calico / Dataplane V2</td><td class="c-az">Calico / Cilium</td></tr>
+    </tbody></table>
+  </div>
+</div>
+</section>
+
+<!-- ===== 4. SOAR ===== -->
+<section id="soar">
+<div class="wrap">
+  <div class="sec-hdr">
+    <div class="ico" style="background:var(--red)">&#128680;</div>
+    <div><h2>SOAR Deep Dive</h2><p>Security Orchestration, Automation &amp; Response &mdash; playbooks, platforms, real example</p></div>
+  </div>
+
+  <div class="g2" style="margin-bottom:1.25rem">
+    <div class="card">
+      <h3>SOAR Components</h3>
+      <ul>
+        <li><strong>Playbooks:</strong> Automated workflow triggered by alert. Enrich &#8594; assess &#8594; contain &#8594; notify &#8594; document.</li>
+        <li><strong>Orchestration:</strong> Connects 100+ tools via APIs. VirusTotal, WAF, IAM, Jira, PagerDuty &mdash; one playbook.</li>
+        <li><strong>Case Management:</strong> Tracks incidents end-to-end: evidence, timeline, analyst notes, status.</li>
+        <li><strong>Threat Intelligence:</strong> Enriches IOCs (IPs, hashes) with VirusTotal, MISP, Mandiant feeds.</li>
+        <li><strong>Metrics:</strong> MTTR dropped from 45 min (manual) to 3 min (automated).</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>SOAR Platforms</h3>
+      <div class="tw"><table><thead><tr><th>Platform</th><th>Affinity</th><th>Strength</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Palo Alto XSOAR</strong></td><td>Multi-cloud</td><td>800+ integrations, marketplace playbooks</td></tr>
+        <tr><td><strong>Splunk SOAR</strong></td><td>Multi-cloud</td><td>Deep Splunk SIEM integration</td></tr>
+        <tr><td><strong>Sentinel Playbooks</strong></td><td>Azure</td><td>Logic Apps, native Defender/Entra</td></tr>
+        <tr><td><strong>Chronicle SOAR</strong></td><td>GCP</td><td>Unified with Chronicle SIEM</td></tr>
+        <tr><td><strong>AWS DIY</strong></td><td>AWS</td><td>Security Hub + Step Functions + Lambda</td></tr>
+      </tbody></table></div>
+    </div>
+  </div>
+
+  <!-- SOAR Playbook Diagram -->
+  <div class="diagram">
+    <div class="lbl">Playbook: Compromised EC2 Instance (~22 seconds total)</div>
+    <div class="d-col" style="margin-top:.75rem">
+      <div class="d-node n-red"><div class="d-label">TRIGGER: GuardDuty Finding</div><div class="d-sub">UnauthorizedAccess:IAMUser/InstanceCredentialExfiltration</div></div>
+      <div class="d-arrow-down">&#8595;</div>
+
+      <div class="d-bracket" style="border-color:rgba(59,130,246,.3);max-width:700px">
+        <span class="d-bracket-label" style="color:var(--blue)">STEP 1: ENRICH (parallel, 5 seconds)</span>
+        <div class="d-row" style="gap:.4rem;flex-wrap:wrap">
+          <div class="d-node"><div class="d-label">GuardDuty details</div><div class="d-sub">Instance ID, IP, role</div></div>
+          <div class="d-node"><div class="d-label">VirusTotal</div><div class="d-sub">IP reputation score</div></div>
+          <div class="d-node"><div class="d-label">MISP</div><div class="d-sub">Threat intel feed</div></div>
+          <div class="d-node"><div class="d-label">CloudTrail</div><div class="d-sub">Recent API calls</div></div>
+          <div class="d-node"><div class="d-label">Tags lookup</div><div class="d-sub">Owner, team, cost-center</div></div>
+        </div>
+      </div>
+      <div class="d-arrow-down">&#8595;</div>
+
+      <div class="d-node n-orange"><div class="d-label">STEP 2: ASSESS (2 seconds)</div><div class="d-sub">VirusTotal score &gt; 5 AND unusual API calls? &#8594; SEVERITY: HIGH</div></div>
+      <div class="d-arrow-down">&#8595;</div>
+
+      <div class="d-bracket" style="border-color:rgba(239,68,68,.3);max-width:600px">
+        <span class="d-bracket-label" style="color:var(--red)">STEP 3: CONTAIN (10 seconds)</span>
+        <div class="d-row" style="gap:.4rem;flex-wrap:wrap">
+          <div class="d-node n-red"><div class="d-label">Modify SG</div><div class="d-sub">Deny all in/out</div></div>
+          <div class="d-node n-red"><div class="d-label">Disable IAM role</div><div class="d-sub">Revoke cloud perms</div></div>
+          <div class="d-node n-cyan"><div class="d-label">EBS Snapshot</div><div class="d-sub">Forensic evidence</div></div>
+          <div class="d-node"><div class="d-label">Tag instance</div><div class="d-sub">security-incident</div></div>
+        </div>
+      </div>
+      <div class="d-arrow-down">&#8595;</div>
+
+      <div class="d-bracket" style="border-color:rgba(16,185,129,.3);max-width:500px">
+        <span class="d-bracket-label" style="color:var(--green)">STEP 4: NOTIFY (3 seconds)</span>
+        <div class="d-row" style="gap:.4rem">
+          <div class="d-node n-green"><div class="d-label">Jira ticket</div><div class="d-sub">Auto-populated</div></div>
+          <div class="d-node n-green"><div class="d-label">PagerDuty page</div></div>
+          <div class="d-node n-green"><div class="d-label">Slack #security</div></div>
+        </div>
+      </div>
+      <div class="d-arrow-down">&#8595;</div>
+      <div class="d-node n-purple"><div class="d-label">STEP 5: DOCUMENT (2 seconds)</div><div class="d-sub">All actions &#8594; SIEM audit trail + Jira timeline + MTTR metric</div></div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ===== 5. XDR ===== -->
+<section id="xdr">
+<div class="wrap">
+  <div class="sec-hdr">
+    <div class="ico" style="background:var(--orange)">&#128373;</div>
+    <div><h2>XDR Deep Dive</h2><p>Extended Detection &amp; Response &mdash; cross-domain correlation, multi-stage attacks</p></div>
+  </div>
+
+  <!-- Multi-Stage Attack Diagram -->
+  <div class="diagram" style="margin-bottom:1.25rem">
+    <div class="lbl">XDR Detection: Multi-Stage Cloud Attack</div>
+    <div class="d-col" style="margin-top:.75rem">
+      <div class="d-row">
+        <div class="d-node n-az" style="position:relative"><div class="d-label">1. Phishing Email</div><div class="d-sub">Defender XDR: malicious link<br>MITRE: T1566</div></div>
+        <div class="d-arrow-right">&#8594;</div>
+        <div class="d-node n-red" style="position:relative"><div class="d-label">2. Malware Executes</div><div class="d-sub">CrowdStrike: PowerShell &#8594; C2<br>MITRE: T1059.001</div></div>
+        <div class="d-arrow-right">&#8594;</div>
+        <div class="d-node n-purple" style="position:relative"><div class="d-label">3. Credential Theft</div><div class="d-sub">Entra/Okta: unusual login<br>MITRE: T1078</div></div>
+      </div>
+      <div class="d-arrow-down">&#8595;</div>
+      <div class="d-row">
+        <div class="d-node n-aws" style="position:relative"><div class="d-label">4. Cloud Enumeration</div><div class="d-sub">GuardDuty: S3 ListBuckets<br>CloudTrail: AssumeRole<br>MITRE: T1580</div></div>
+        <div class="d-arrow-right">&#8594;</div>
+        <div class="d-node n-red" style="position:relative"><div class="d-label">5. Data Exfiltration</div><div class="d-sub">VPC Flow: large outbound<br>MITRE: T1567</div></div>
+      </div>
+      <div class="d-arrow-down">&#8595;</div>
+      <div class="d-node n-orange" style="min-width:400px;padding:1rem"><div class="d-label" style="font-size:.85rem">XDR CORRELATION</div><div class="d-sub">Links all 5 stages into one CRITICAL incident<br>"Phishing &#8594; Credential Theft &#8594; Cloud Data Exfiltration"<br>No single tool saw the full chain. XDR did.<br>&#8594; Auto-triggers SOAR containment playbook</div></div>
+    </div>
+  </div>
+
+  <div class="tw">
+    <table><thead><tr><th>XDR Platform</th><th>Domains</th><th>Strength</th></tr></thead>
+    <tbody>
+      <tr><td><strong>CrowdStrike Falcon</strong></td><td>Endpoint + Cloud + Identity</td><td>Best endpoint agent, Falcon LogScale, Cloud Security CSPM</td></tr>
+      <tr><td><strong>Microsoft Defender XDR</strong></td><td>Endpoint + Email + Identity + Cloud</td><td>Native M365, Entra correlation, Copilot for Security AI</td></tr>
+      <tr><td><strong>Palo Alto Cortex XDR</strong></td><td>Endpoint + Network + Cloud</td><td>Strongest network correlation (PA firewall telemetry)</td></tr>
+      <tr><td><strong>SentinelOne Singularity</strong></td><td>Endpoint + Cloud + Identity</td><td>Autonomous response, Purple AI</td></tr>
+      <tr><td><strong>Google Chronicle</strong></td><td>Unified SIEM + SOAR + XDR</td><td>Petabyte-scale, sub-second search, Mandiant intel</td></tr>
+    </tbody></table>
+  </div>
+</div>
+</section>
+
+<!-- ===== 6. COMPARE ===== -->
+<section id="compare">
+<div class="wrap">
+  <div class="sec-hdr">
+    <div class="ico" style="background:linear-gradient(135deg,var(--red),var(--orange))">&#9878;</div>
+    <div><h2>SOAR vs XDR &mdash; Complete Comparison</h2></div>
+  </div>
+
+  <div class="tw" style="margin-bottom:1.25rem">
+    <table><thead><tr><th>Aspect</th><th style="color:var(--red)">SOAR</th><th style="color:var(--orange)">XDR</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Primary function</strong></td><td>Automate response &mdash; execute playbooks</td><td>Detect threats &mdash; correlate across domains</td></tr>
+      <tr><td><strong>Core question</strong></td><td>"What do we DO when something bad happens?"</td><td>"How do we FIND it across all telemetry?"</td></tr>
+      <tr><td><strong>Input</strong></td><td>Alerts from SIEM, XDR, cloud-native</td><td>Raw telemetry: endpoints, network, cloud, identity, email</td></tr>
+      <tr><td><strong>Output</strong></td><td>Containment actions, tickets, evidence</td><td>Correlated incidents, attack timelines, severity</td></tr>
+      <tr><td><strong>Intelligence</strong></td><td>Enriches with threat intel (VirusTotal, MISP)</td><td>ML/behavioral analytics for unknown threats</td></tr>
+      <tr><td><strong>Speed metric</strong></td><td>MTTR (Mean Time to Respond)</td><td>MTTD (Mean Time to Detect)</td></tr>
+      <tr><td><strong>When to use</strong></td><td>Alerts exist but response is slow/inconsistent</td><td>Telemetry exists but miss multi-domain attacks</td></tr>
+    </tbody></table>
+  </div>
+
+  <div class="quote">
+    <strong>Interview Answer:</strong> "SOAR is about <strong>automation</strong> &mdash; when an alert fires, a playbook enriches, isolates, tickets, and pages in under 3 minutes. XDR is about <strong>detection breadth</strong> &mdash; it stitches endpoint + cloud + identity into one timeline. They're complementary: <strong>XDR detects, SOAR responds</strong>. SIEM is the log backbone for both."
+  </div>
+</div>
+</section>
+
+<!-- ===== 7. SIEM ===== -->
+<section id="siem">
+<div class="wrap">
+  <div class="sec-hdr">
+    <div class="ico" style="background:var(--purple)">&#128451;</div>
+    <div><h2>SIEM &mdash; The Foundation</h2><p>Platforms, query languages, log sources per cloud</p></div>
+  </div>
+  <div class="tw" style="margin-bottom:1rem">
+    <table><thead><tr><th>SIEM</th><th>Cloud</th><th>Query</th><th>Strength</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Splunk ES</strong></td><td>Multi-cloud</td><td>SPL</td><td>Most powerful search, massive ecosystem</td></tr>
+      <tr><td><strong>Sentinel</strong></td><td>Azure</td><td>KQL</td><td>Native Defender/Entra, Logic Apps SOAR</td></tr>
+      <tr><td><strong>Chronicle</strong></td><td>GCP</td><td>YARA-L</td><td>Petabyte-scale, Mandiant intel, unified SOAR</td></tr>
+      <tr><td><strong>Security Lake</strong></td><td>AWS</td><td>SQL (Athena)</td><td>OCSF normalization, S3 cheap storage</td></tr>
+      <tr><td><strong>Elastic SIEM</strong></td><td>Multi (OSS)</td><td>KQL/EQL</td><td>Open source, self-hosted, ML anomaly</td></tr>
+    </tbody></table>
+  </div>
+  <div class="tw">
+    <table><thead><tr><th>Log Source</th><th class="c-aws">AWS</th><th class="c-gcp">GCP</th><th class="c-az">Azure</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Cloud audit</strong></td><td>CloudTrail</td><td>Cloud Audit Logs</td><td>Activity Log</td></tr>
+      <tr><td><strong>Network flow</strong></td><td>VPC Flow Logs</td><td>VPC Flow Logs</td><td>NSG Flow Logs</td></tr>
+      <tr><td><strong>K8s audit</strong></td><td>EKS audit logs</td><td>GKE audit logs</td><td>AKS audit logs</td></tr>
+      <tr><td><strong>API gateway</strong></td><td>API GW access logs</td><td>Apigee analytics</td><td>APIM diagnostic logs</td></tr>
+      <tr><td><strong>Firewall/WAF</strong></td><td>WAF / Network Firewall</td><td>Cloud Armor logs</td><td>Azure Firewall logs</td></tr>
+    </tbody></table>
+  </div>
+</div>
+</section>
+
+<!-- ===== ZERO TRUST ===== -->
+<section id="zero-trust">
+<div class="wrap">
+  <div class="sec-hdr">
+    <div class="ico" style="background:linear-gradient(135deg,var(--red),var(--purple))">&#128274;</div>
+    <div><h2>Zero-Trust Security Architecture</h2><p>Five defense layers from perimeter to data</p></div>
+  </div>
+  <div class="diagram">
+    <div class="d-col">
+      <div class="d-node n-red" style="min-width:420px;padding:.8rem"><div class="d-label">Layer 1: PERIMETER</div><div class="d-sub">WAF + DDoS + Cloud Armor + Shield + CDN<br>"Block known bad at the edge"</div></div>
+      <div class="d-arrow-down">&#8595;</div>
+      <div class="d-node n-orange" style="min-width:380px;padding:.8rem"><div class="d-label">Layer 2: NETWORK</div><div class="d-sub">NetworkPolicies (Calico/Cilium) + VPC SC + PrivateLink<br>"Pods only talk to what they need"</div></div>
+      <div class="d-arrow-down">&#8595;</div>
+      <div class="d-node n-purple" style="min-width:340px;padding:.8rem"><div class="d-label">Layer 3: IDENTITY</div><div class="d-sub">IRSA / Workload Identity / Workload ID + Istio mTLS<br>"Every call authenticated, every pod has own ID"</div></div>
+      <div class="d-arrow-down">&#8595;</div>
+      <div class="d-node n-cyan" style="min-width:300px;padding:.8rem"><div class="d-label">Layer 4: WORKLOAD</div><div class="d-sub">OPA/Kyverno: no privileged, approved registries, resource limits<br>"Enforce at admission"</div></div>
+      <div class="d-arrow-down">&#8595;</div>
+      <div class="d-node n-green" style="min-width:260px;padding:.8rem"><div class="d-label">Layer 5: DATA</div><div class="d-sub">KMS encryption, TLS in transit, External Secrets Operator<br>"Even if everything fails, data is encrypted"</div></div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ===== INCIDENT ===== -->
+<section id="incident">
+<div class="wrap">
+  <div class="sec-hdr">
+    <div class="ico" style="background:linear-gradient(135deg,var(--orange),var(--red))">&#9889;</div>
+    <div><h2>Incident Response Automation</h2><p>Cross-cloud playbooks for compromised instances and credential leaks</p></div>
+  </div>
+  <div class="tw" style="margin-bottom:1rem">
+    <table><thead><tr><th>Step</th><th class="c-aws">AWS</th><th class="c-gcp">GCP</th><th class="c-az">Azure</th></tr></thead>
+    <tbody>
+      <tr><td><strong>1. Detect</strong></td><td>GuardDuty</td><td>SCC: VM threat</td><td>Defender: Suspicious process</td></tr>
+      <tr><td><strong>2. Enrich</strong></td><td>Query CloudTrail</td><td>Query Cloud Audit Logs</td><td>Query Activity Log + sign-ins</td></tr>
+      <tr><td><strong>3. Isolate</strong></td><td>Modify SG &#8594; deny all</td><td>Update firewall &#8594; deny</td><td>Modify NSG &#8594; deny all</td></tr>
+      <tr><td><strong>4. Preserve</strong></td><td>EBS snapshot</td><td>PD snapshot</td><td>Managed Disk snapshot</td></tr>
+      <tr><td><strong>5. Revoke</strong></td><td>Disable instance profile</td><td>Revoke SA credentials</td><td>Disable Managed Identity</td></tr>
+      <tr><td><strong>6. Notify</strong></td><td>SNS &#8594; PagerDuty</td><td>Pub/Sub &#8594; PagerDuty</td><td>Logic App &#8594; Teams</td></tr>
+      <tr><td><strong>7. Ticket</strong></td><td>Jira (Lambda/SOAR)</td><td>Jira (Chronicle SOAR)</td><td>ServiceNow (Sentinel)</td></tr>
+    </tbody></table>
+  </div>
+
+  <div class="diagram">
+    <div class="lbl">Incident Response Flow</div>
+    <div class="flow-h" style="margin-top:.5rem">
+      <div class="fs" style="border-color:var(--red)">&#128680; Detect</div><span class="fa">&#10132;</span>
+      <div class="fs" style="border-color:var(--orange)">&#128270; Triage (SIEM)</div><span class="fa">&#10132;</span>
+      <div class="fs" style="border-color:var(--purple)">&#128274; Contain (SOAR)</div><span class="fa">&#10132;</span>
+      <div class="fs" style="border-color:var(--blue)">&#128269; Investigate</div><span class="fa">&#10132;</span>
+      <div class="fs" style="border-color:var(--cyan)">&#128736; Remediate</div><span class="fa">&#10132;</span>
+      <div class="fs" style="border-color:var(--green)">&#128203; Post-mortem</div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ===== YOUR STORIES ===== -->
+<section id="stories">
+<div class="wrap">
+  <div class="sec-hdr">
+    <div class="ico" style="background:linear-gradient(135deg,var(--cyan),var(--green))">&#127919;</div>
+    <div><h2>Your Real Security Stories</h2><p>Anchored to ITOPS, LeaderTools, GCP Platform</p></div>
+  </div>
+  <div class="g2">
+    <div class="card" style="border-left:3px solid var(--gcp)">
+      <h3>Apigee API Security (GCP)</h3>
+      <p>"Designed shared security flow: <strong>OAuthV2 &#8594; VerifyJWT &#8594; SpikeArrest (100 rps) &#8594; Quota (1K/10K rpm) &#8594; JSONThreatProtection</strong>. Defense-in-depth at API layer before traffic reaches GKE. API Products with tiered quotas for partners vs internal."</p>
+      <p style="margin-top:.4rem;font-size:.72rem;color:var(--text-3)">Concepts: OAuth2/JWT auth, rate limiting as DoS protection, input validation, shared flows for consistency</p>
+    </div>
+    <div class="card" style="border-left:3px solid var(--gcp)">
+      <h3>Firebase Crashlytics IAM (GCP)</h3>
+      <p>"Least-privilege: <strong>Firebase Viewer</strong> for QA (read-only), <strong>Firebase Admin</strong> for mobile leads. Enforced <strong>org policies</strong> to block SA key creation &mdash; forcing Workload Identity. No long-lived credentials anywhere."</p>
+      <p style="margin-top:.4rem;font-size:.72rem;color:var(--text-3)">Concepts: Least-privilege IAM, org policies as guardrails, zero long-lived credentials</p>
+    </div>
+    <div class="card" style="border-left:3px solid var(--aws)">
+      <h3>EKS/GKE Cluster Security (LeaderTools)</h3>
+      <p>"<strong>IRSA</strong> &mdash; each pod gets own IAM role. Order service: DynamoDB only. Analytics: S3 only. SGs: ALB &#8594; nodes &#8594; RDS chain. On GKE: <strong>Workload Identity</strong> for same pattern."</p>
+      <p style="margin-top:.4rem;font-size:.72rem;color:var(--text-3)">Concepts: Pod-level IAM, defense-in-depth SGs, network segmentation</p>
+    </div>
+    <div class="card" style="border-left:3px solid var(--purple)">
+      <h3>ITOPS Governance (AWS)</h3>
+      <p>"SCPs: deny non-approved regions, deny disabling CloudTrail, deny console passwords (force SSO), deny root. CloudTrail org trail &#8594; immutable log archive account."</p>
+      <p style="margin-top:.4rem;font-size:.72rem;color:var(--text-3)">Concepts: SCPs as ceiling, centralized immutable audit, forced SSO, regional restrictions</p>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ===== TERRAFORM SECURITY ===== -->
+<section id="terraform">
+<div class="wrap">
+  <div class="sec-hdr">
+    <div class="ico" style="background:var(--purple)">&#9874;</div>
+    <div><h2>Terraform Security Infrastructure</h2><p>Real HCL for GuardDuty, WAF, KMS, Secrets, org policies</p></div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <h3><span class="tag tag-aws">AWS</span> Security Stack</h3>
+      <div class="code" style="margin-top:.5rem">
+<span class="cm"># GuardDuty</span>
+<span class="kw">resource</span> "aws_guardduty_detector" "main" {
+  enable = <span class="str">true</span>
+}
+<span class="cm"># Security Hub + CIS</span>
+<span class="kw">resource</span> "aws_securityhub_account" "main" {}
+<span class="kw">resource</span> "aws_securityhub_standards_subscription" "cis" {
+  standards_arn = <span class="str">"...cis-aws-foundations-benchmark/v/1.4.0"</span>
+}
+<span class="cm"># WAF on ALB</span>
+<span class="kw">resource</span> "aws_wafv2_web_acl" "main" {
+  name  = <span class="str">"production-waf"</span>
+  scope = <span class="str">"REGIONAL"</span>
+  <span class="cm"># AWSManagedRulesCommonRuleSet</span>
+}
+<span class="cm"># KMS with rotation</span>
+<span class="kw">resource</span> "aws_kms_key" "main" {
+  enable_key_rotation = <span class="str">true</span>
+}
+      </div>
+    </div>
+    <div class="card">
+      <h3><span class="tag tag-gcp">GCP</span> Security Stack</h3>
+      <div class="code" style="margin-top:.5rem">
+<span class="cm"># Secret Manager</span>
+<span class="kw">resource</span> "google_secret_manager_secret" "db" {
+  secret_id = <span class="str">"database-password"</span>
+  replication { auto {} }
+}
+<span class="cm"># Org Policy: block SA key creation</span>
+<span class="kw">resource</span> "google_organization_policy" "no_sa_keys" {
+  org_id     = var.org_id
+  constraint = <span class="str">"iam.disableServiceAccountKeyCreation"</span>
+  boolean_policy { enforced = <span class="str">true</span> }
+}
+<span class="cm"># VPC Service Controls</span>
+<span class="kw">resource</span> "google_access_context_manager_service_perimeter" "main" {
+  <span class="cm"># Protect BigQuery + GCS from exfil</span>
+  status {
+    restricted_services = [
+      <span class="str">"bigquery.googleapis.com"</span>,
+      <span class="str">"storage.googleapis.com"</span>,
+    ]
+  }
+}
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ===== K8S SECURITY ===== -->
+<section id="k8s-sec">
+<div class="wrap">
+  <div class="sec-hdr">
+    <div class="ico" style="background:linear-gradient(135deg,var(--cyan),var(--blue))">&#9881;</div>
+    <div><h2>Kubernetes Security Operations</h2><p>Checklist + Kyverno policy example</p></div>
+  </div>
+  <div class="tw" style="margin-bottom:1rem">
+    <table><thead><tr><th>Layer</th><th>Control</th><th>Tool</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Image</strong></td><td>Scan CVEs before deploy</td><td>Trivy, ECR scanning, Artifact Analysis</td></tr>
+      <tr><td><strong>Image</strong></td><td>Sign images in CI</td><td>Cosign</td></tr>
+      <tr><td><strong>Admission</strong></td><td>Reject unsigned / privileged / no limits</td><td>Kyverno, OPA Gatekeeper, Binary Auth</td></tr>
+      <tr><td><strong>Network</strong></td><td>Deny-all default, allow explicitly</td><td>Calico / Cilium NetworkPolicies</td></tr>
+      <tr><td><strong>Identity</strong></td><td>Pod-level cloud IAM</td><td>IRSA / Workload Identity / Workload ID</td></tr>
+      <tr><td><strong>Secrets</strong></td><td>No creds in env vars</td><td>External Secrets Operator / CSI Secrets Store</td></tr>
+      <tr><td><strong>Runtime</strong></td><td>Detect anomalous behavior</td><td>Falco, GuardDuty for EKS, SCC</td></tr>
+      <tr><td><strong>Audit</strong></td><td>K8s audit logs to SIEM</td><td>EKS audit &#8594; CloudWatch &#8594; SIEM</td></tr>
+    </tbody></table>
+  </div>
+  <div class="card">
+    <h3>Kyverno Policy: Require Non-Root</h3>
+    <div class="code" style="margin-top:.4rem">
+<span class="kw">apiVersion:</span> kyverno.io/v1
+<span class="kw">kind:</span> ClusterPolicy
+<span class="kw">metadata:</span>
+  <span class="fn">name:</span> require-non-root
+<span class="kw">spec:</span>
+  <span class="fn">validationFailureAction:</span> <span class="str">Enforce</span>
+  <span class="fn">rules:</span>
+    - <span class="fn">name:</span> check-non-root
+      <span class="fn">match:</span>
+        <span class="fn">any:</span> [{ resources: { kinds: [<span class="str">"Pod"</span>] } }]
+      <span class="fn">validate:</span>
+        <span class="fn">message:</span> <span class="str">"Containers must run as non-root"</span>
+        <span class="fn">pattern:</span>
+          spec:
+            containers:
+              - securityContext:
+                  runAsNonRoot: <span class="str">true</span>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ===== API SECURITY ===== -->
+<section id="api-sec">
+<div class="wrap">
+  <div class="sec-hdr">
+    <div class="ico" style="background:var(--green)">&#128279;</div>
+    <div><h2>API Security (Apigee)</h2><p>Your shared flow chain &mdash; policy-to-attack mapping</p></div>
+  </div>
+  <div class="diagram" style="margin-bottom:1rem">
+    <div class="lbl">Apigee Shared Security Flow</div>
+    <div class="flow-h" style="margin-top:.5rem">
+      <div class="fs" style="border-color:var(--purple)">Client</div><span class="fa">&#10132;</span>
+      <div class="fs" style="border-color:var(--red)">OAuthV2</div><span class="fa">&#10132;</span>
+      <div class="fs" style="border-color:var(--red)">VerifyJWT</div><span class="fa">&#10132;</span>
+      <div class="fs" style="border-color:var(--orange)">SpikeArrest</div><span class="fa">&#10132;</span>
+      <div class="fs" style="border-color:var(--orange)">Quota</div><span class="fa">&#10132;</span>
+      <div class="fs" style="border-color:var(--red)">ThreatProtection</div><span class="fa">&#10132;</span>
+      <div class="fs" style="border-color:var(--green)">Backend GKE</div>
+    </div>
+  </div>
+  <div class="tw">
+    <table><thead><tr><th>Policy</th><th>Security Function</th><th>Attack Prevented</th></tr></thead>
+    <tbody>
+      <tr><td><strong>OAuthV2</strong></td><td>Validate/generate access tokens</td><td>Unauthorized access</td></tr>
+      <tr><td><strong>VerifyJWT</strong></td><td>Validate signature, issuer, expiry</td><td>Token forgery</td></tr>
+      <tr><td><strong>SpikeArrest</strong></td><td>100/s smoothed (~1/10ms)</td><td>Application-layer DDoS</td></tr>
+      <tr><td><strong>Quota</strong></td><td>Partners: 1K rpm / Internal: 10K rpm</td><td>API abuse</td></tr>
+      <tr><td><strong>JSONThreatProtection</strong></td><td>Max depth 10, string 4KB, elements 100</td><td>DoS via crafted payloads</td></tr>
+      <tr><td><strong>AssignMessage</strong></td><td>Add X-Correlation-ID, strip internals</td><td>Information leakage</td></tr>
+    </tbody></table>
+  </div>
+</div>
+</section>
+
+<!-- ===== INTERVIEWS ===== -->
+<section id="interviews">
+<div class="wrap">
+  <div class="sec-hdr">
+    <div class="ico" style="background:linear-gradient(135deg,var(--cyan),var(--green))">&#127908;</div>
+    <div><h2>Interview Explanations</h2><p>30-second, 90-second, and 3-minute scripted answers</p></div>
+  </div>
+  <div class="card" style="border-left:3px solid var(--cyan);margin-bottom:1rem">
+    <h3 style="color:var(--cyan)">30-Second (Beginner)</h3>
+    <p>"SIEM collects security logs and lets you search them. XDR uses AI to find attacks spanning multiple systems &mdash; email to laptop to cloud. SOAR automates what to do when found &mdash; a playbook isolates servers in seconds instead of an analyst doing it manually."</p>
+  </div>
+  <div class="card" style="border-left:3px solid var(--green);margin-bottom:1rem">
+    <h3 style="color:var(--green)">90-Second (Intermediate)</h3>
+    <p>"Three layers: <strong>SIEM</strong> (Splunk/Sentinel) collects and normalizes logs from CloudTrail, VPC flow, K8s audit, endpoints, identity. <strong>XDR</strong> correlates across domains &mdash; a low-priority endpoint alert + medium cloud alert + anomalous identity event = one high-severity incident. <strong>SOAR</strong> automates response &mdash; playbook enriches with threat intel, isolates resource, snapshots for forensics, creates Jira, pages on-call. MTTR: 45 minutes &#8594; 3 minutes."</p>
+  </div>
+  <div class="card" style="border-left:3px solid var(--purple)">
+    <h3 style="color:var(--purple)">3-Minute (Advanced)</h3>
+    <p>"For multi-cloud (AWS, GCP, Azure): <strong>Log collection</strong> &mdash; CloudTrail + VPC Flow + EKS audit from AWS, Cloud Audit + GKE + Apigee from GCP, Activity Log + NSG + AKS from Azure. Normalize to OCSF, ship to centralized SIEM (Splunk multi-cloud, Sentinel if Azure-primary, Chronicle if GCP).</p>
+    <p><strong>Detection</strong> &mdash; cloud-native first: GuardDuty, SCC, Defender feed SIEM. XDR (CrowdStrike/Defender XDR) correlates endpoint + cloud + identity for multi-stage attacks.</p>
+    <p><strong>Response</strong> &mdash; SOAR playbooks: compromised EC2 &#8594; modify SG deny all &#8594; EBS snapshot &#8594; disable profile &#8594; Jira &#8594; page. Credential leak &#8594; rotate &#8594; audit &#8594; enforce OIDC.</p>
+    <p><strong>K8s</strong> &mdash; Trivy scan, Cosign sign, Kyverno admission, NetworkPolicies deny-all, IRSA/WI pod IAM, Falco runtime.</p>
+    <p><strong>API</strong> &mdash; Apigee shared flows: OAuth2 &#8594; JWT &#8594; SpikeArrest &#8594; Quota &#8594; ThreatProtection.</p>
+    <p><strong>Feedback loop</strong> &mdash; SOAR metrics drive improvement. Post-mortems update playbooks. Terraform provisions all security resources. Security infrastructure is code-reviewed."</p>
+  </div>
+</div>
+</section>
+
+<!-- ===== 30 Q&A ===== -->
+<section id="qa">
+<div class="wrap">
+  <div class="sec-hdr">
+    <div class="ico" style="background:linear-gradient(135deg,var(--orange),var(--red))">&#127891;</div>
+    <div><h2>30 Interview Q&amp;As</h2><p>SOAR/XDR, cloud security, API, incident response, compliance, architecture</p></div>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:1rem">
+    <div class="cheat" style="border-left-color:var(--red)"><h4>Q1: What is SOAR?</h4><p>Automates incident response. Playbook: enrich &#8594; contain &#8594; notify &#8594; document. MTTR: 45min &#8594; 3min.</p></div>
+    <div class="cheat" style="border-left-color:var(--orange)"><h4>Q2: XDR vs EDR?</h4><p>EDR = endpoints only. XDR = endpoint + cloud + identity + email. Sees full attack chain across domains.</p></div>
+    <div class="cheat" style="border-left-color:var(--red)"><h4>Q3: SOAR vs XDR?</h4><p>XDR detects (multi-domain). SOAR responds (automated playbooks). Complementary. SIEM = log backbone.</p></div>
+    <div class="cheat" style="border-left-color:var(--purple)"><h4>Q4: Choose a SIEM?</h4><p>Splunk: multi-cloud, powerful SPL. Sentinel: Azure-native. Chronicle: GCP, petabyte-scale. Security Lake: AWS, cheap S3.</p></div>
+    <div class="cheat" style="border-left-color:var(--blue)"><h4>Q5: SecOps metrics?</h4><p>MTTD, MTTR, false positive rate, MITRE coverage %, automation rate, compliance score.</p></div>
+    <div class="cheat" style="border-left-color:var(--red)"><h4>Q6: SOAR playbook design?</h4><p>GuardDuty trigger &#8594; enrich (CloudTrail, VT) &#8594; assess severity &#8594; contain (SG, snapshot) &#8594; notify (PD, Jira) &#8594; document. ~22s.</p></div>
+    <div class="cheat" style="border-left-color:var(--aws)"><h4>Q7: How GuardDuty works?</h4><p>Analyzes CloudTrail, VPC Flow, DNS, EKS audit, S3. ML + threat intel. No agents. Detects: exfil, crypto mining, port scanning.</p></div>
+    <div class="cheat" style="border-left-color:var(--blue)"><h4>Q8: GuardDuty vs SCC vs Defender?</h4><p>All cloud-native, one-click enable. GD: AWS ML-based. SCC: GCP posture+threat. Defender: Azure unified, K8s/SQL/VM protection.</p></div>
+    <div class="cheat" style="border-left-color:var(--cyan)"><h4>Q9: What is IRSA?</h4><p>K8s SA &#8594; IAM role via OIDC. Pod A: DynamoDB only. Pod B: S3 only. Least privilege at pod level. GKE: WI. AKS: WID.</p></div>
+    <div class="cheat" style="border-left-color:var(--green)"><h4>Q10: Zero-trust in K8s?</h4><p>5 layers: Perimeter (WAF), Network (deny-all NetworkPolicy), Identity (Istio mTLS, IRSA), Workload (Kyverno), Data (KMS, ESO).</p></div>
+    <div class="cheat" style="border-left-color:var(--purple)"><h4>Q11: Secure CI/CD?</h4><p>OIDC creds, Trivy scan, Cosign sign, Kyverno reject unsigned, least-priv deployer, branch protection.</p></div>
+    <div class="cheat" style="border-left-color:var(--gcp)"><h4>Q12: VPC Service Controls?</h4><p>GCP API-level perimeter. Valid creds can't access BigQuery/GCS from outside perimeter. Prevents data exfiltration.</p></div>
+    <div class="cheat" style="border-left-color:var(--green)"><h4>Q13: Enterprise API security?</h4><p>Apigee shared flows: OAuthV2 &#8594; JWT &#8594; SpikeArrest &#8594; Quota &#8594; ThreatProtection. Products with tiered quotas. PSC for private backend.</p></div>
+    <div class="cheat" style="border-left-color:var(--orange)"><h4>Q14: SpikeArrest vs Quota?</h4><p>SpikeArrest: smooth bursts (infra protection). Quota: counter per app (business limits). Both applied.</p></div>
+    <div class="cheat" style="border-left-color:var(--red)"><h4>Q15: Prevent API abuse?</h4><p>Cloud Armor &#8594; OAuth2/JWT &#8594; SpikeArrest &#8594; Quota &#8594; ThreatProtection &#8594; analytics anomaly &#8594; key revocation.</p></div>
+    <div class="cheat" style="border-left-color:var(--orange)"><h4>Q16: JSONThreatProtection?</h4><p>Limits JSON depth (10), string (4KB), elements (100). Prevents parser crash from 100-level nesting or 1GB strings.</p></div>
+    <div class="cheat" style="border-left-color:var(--red)"><h4>Q17: Production incident?</h4><p>GuardDuty alert &#8594; SIEM triage (CloudTrail 47 API calls) &#8594; SOAR contain (SG, snapshot) &#8594; forensics (reverse shell) &#8594; patch CVE &#8594; post-mortem.</p></div>
+    <div class="cheat" style="border-left-color:var(--orange)"><h4>Q18: Credential leak?</h4><p>Rotate immediately. Audit CloudTrail. If used: escalate. Prevent: OIDC/WI, gitleaks hooks, SCP deny SA key creation.</p></div>
+    <div class="cheat" style="border-left-color:var(--purple)"><h4>Q19: MITRE ATT&CK?</h4><p>KB of adversary tactics (why) and techniques (how). Map detection coverage to find gaps. Common language for describing attacks.</p></div>
+    <div class="cheat" style="border-left-color:var(--blue)"><h4>Q20: Threat hunting?</h4><p>Proactive. Hypothesis: "lateral movement via admin tools." Query SIEM for PsExec/WinRM/unusual SSH. Check: SA anomalies, unusual API timing.</p></div>
+    <div class="cheat" style="border-left-color:var(--red)"><h4>Q21: Container escape?</h4><p>Falco detects syscall anomaly. Cordon node, drain pods. Patch image, Kyverno policy, PodSecurity restricted. Long-term: gVisor/kata.</p></div>
+    <div class="cheat" style="border-left-color:var(--green)"><h4>Q22: Compliance?</h4><p>Security Hub (CIS/PCI), SCC modules, Defender compliance. SOAR auto-remediate (unencrypted S3 &#8594; enable SSE). Audit trail for SOC2.</p></div>
+    <div class="cheat" style="border-left-color:var(--purple)"><h4>Q23: SCPs vs IAM?</h4><p>IAM = what you CAN do (additive). SCP = maximum allowed (ceiling). SCP deny overrides IAM grant. GCP: org policies. Azure: Azure Policy.</p></div>
+    <div class="cheat" style="border-left-color:var(--blue)"><h4>Q24: Audit posture?</h4><p>Cloud-native (Security Hub/SCC/Defender), IaC (tfsec/Checkov before deploy), Runtime (Config Rules/Policy Intelligence/Azure Policy).</p></div>
+    <div class="cheat" style="border-left-color:var(--cyan)"><h4>Q25: Secrets management?</h4><p>External Secrets Operator or CSI Secrets Store. Workload identity auth. Auto-rotation. Never in code/env/ConfigMaps.</p></div>
+    <div class="cheat" style="border-left-color:var(--red)"><h4>Q26: Multi-cloud security arch?</h4><p>SIEM: Splunk/Chronicle. XDR: CrowdStrike. SOAR: XSOAR. Cloud-native: GD+SCC+Defender. K8s: Trivy+Cosign+Kyverno+Falco. API: Apigee shared flows. TF provisions all.</p></div>
+    <div class="cheat" style="border-left-color:var(--orange)"><h4>Q27: Alert fatigue?</h4><p>Tune rules, XDR correlation merges alerts, SOAR auto-closes FPs, severity scoring by asset criticality. SLO: "100% HIGH alerts in 15 min."</p></div>
+    <div class="cheat" style="border-left-color:var(--purple)"><h4>Q28: CSPM?</h4><p>Cloud Security Posture Management: finds misconfigs (public S3, open SG). Security Hub/SCC/Defender. Triggers SOAR auto-remediation. Preventive + reactive.</p></div>
+    <div class="cheat" style="border-left-color:var(--cyan)"><h4>Q29: Secure serverless?</h4><p>Least-privilege role. VPC for private access. No secrets in env. Dependency scanning. Auth on every endpoint. Concurrency limits.</p></div>
+    <div class="cheat" style="border-left-color:var(--green)"><h4>Q30: What would you change?</h4><p>(1) Implement XDR for cross-domain. (2) Add SOAR playbooks to reduce manual MTTR. (3) Runtime detection (Falco) for containers.</p></div>
+  </div>
+</div>
+</section>
+
+<!-- ===== MISTAKES & BEST PRACTICES ===== -->
+<section id="mistakes">
+<div class="wrap">
+  <div class="g2">
+    <div class="card" style="border-left:3px solid var(--red)">
+      <h3 style="color:var(--red)">10 Common Mistakes</h3>
+      <ul>
+        <li>Security bolted on at end, not cross-cutting</li>
+        <li>Long-lived credentials anywhere (use OIDC/WI)</li>
+        <li>Over-relying on perimeter WAF only</li>
+        <li>CloudTrail in 40 accounts nobody searches</li>
+        <li>10K untuned alerts/day = alert fatigue</li>
+        <li>No incident response playbooks</li>
+        <li>Skipping image scanning in CI</li>
+        <li>Shared node IAM role for all pods</li>
+        <li>No NetworkPolicies (default allows all)</li>
+        <li>Ignoring supply chain (sign, SBOM, scan deps)</li>
+      </ul>
+    </div>
+    <div class="card" style="border-left:3px solid var(--green)">
+      <h3 style="color:var(--green)">Best Practices</h3>
+      <ul>
+        <li><strong>Detection:</strong> Cloud-native first (GD/SCC/Defender), XDR on top, MITRE mapping</li>
+        <li><strong>Response:</strong> Automate first 5 min with SOAR. Preserve evidence before remediation.</li>
+        <li><strong>Prevention:</strong> SCPs/org policies first. tfsec/Checkov pre-deploy. Kyverno at admission.</li>
+        <li><strong>Identity:</strong> OIDC for CI. Workload Identity for pods. PIM/PAM for humans. MFA everywhere.</li>
+        <li><strong>Architecture:</strong> Defense-in-depth: WAF &#8594; Network &#8594; Identity &#8594; Workload &#8594; Data.</li>
+        <li><strong>Measure:</strong> MTTD, MTTR, coverage, automation rate. Target: MTTR &lt; 5 min critical.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+</section>
+
+<footer style="text-align:center;padding:2rem;border-top:1px solid var(--border);color:var(--text-3);font-size:.72rem">
+  <p><strong>Security Operations: SOAR vs XDR</strong> &mdash; Multi-Cloud Detection &amp; Response</p>
+  <p>Part of Kowshik's Cloud Architecture Command Center</p>
+</footer>
+
+<script src="js/app.js"></script>
+</body>
+</html>

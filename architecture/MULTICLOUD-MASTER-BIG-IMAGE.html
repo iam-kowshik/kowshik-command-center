@@ -1,0 +1,1449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Multi-Cloud Master Architecture | Command Center Dashboard</title>
+<style>
+  :root {
+    --bg-primary: #0a0e1a;
+    --bg-secondary: #111827;
+    --bg-card: #1a2236;
+    --bg-card-alt: #1e293b;
+    --bg-hover: #253049;
+    --border: #2d3a54;
+    --border-accent: #3b82f6;
+    --text-primary: #e2e8f0;
+    --text-secondary: #94a3b8;
+    --text-muted: #64748b;
+    --accent-blue: #3b82f6;
+    --accent-cyan: #06b6d4;
+    --accent-green: #10b981;
+    --accent-purple: #8b5cf6;
+    --accent-orange: #f59e0b;
+    --accent-red: #ef4444;
+    --accent-pink: #ec4899;
+    --aws-orange: #ff9900;
+    --gcp-blue: #4285f4;
+    --azure-blue: #0078d4;
+    --gradient-blue: linear-gradient(135deg, #3b82f6, #06b6d4);
+    --gradient-purple: linear-gradient(135deg, #8b5cf6, #ec4899);
+    --gradient-green: linear-gradient(135deg, #10b981, #06b6d4);
+    --gradient-orange: linear-gradient(135deg, #f59e0b, #ef4444);
+    --shadow: 0 4px 24px rgba(0,0,0,0.4);
+    --shadow-lg: 0 8px 40px rgba(0,0,0,0.5);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Roboto', sans-serif;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+  ::-webkit-scrollbar { width: 8px; }
+  ::-webkit-scrollbar-track { background: var(--bg-primary); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--accent-blue); }
+
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+    background: rgba(10,14,26,0.92);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+  }
+  nav .nav-inner {
+    max-width: 1440px; margin: 0 auto;
+    display: flex; align-items: center; justify-content: space-between;
+    height: 56px;
+  }
+  nav .logo {
+    font-size: 1rem; font-weight: 700;
+    background: var(--gradient-blue); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  nav .nav-links { display: flex; gap: 0.15rem; flex-wrap: wrap; }
+  nav .nav-links a {
+    color: var(--text-secondary); text-decoration: none;
+    font-size: 0.68rem; font-weight: 500;
+    padding: 0.25rem 0.5rem; border-radius: 6px;
+    transition: all 0.2s;
+  }
+  nav .nav-links a:hover { color: var(--text-primary); background: var(--bg-hover); }
+
+  .hero {
+    margin-top: 56px;
+    padding: 3.5rem 2rem 2.5rem;
+    text-align: center;
+    background: linear-gradient(180deg, rgba(59,130,246,0.08) 0%, transparent 100%);
+    border-bottom: 1px solid var(--border);
+  }
+  .hero h1 {
+    font-size: 2.6rem; font-weight: 800;
+    background: var(--gradient-blue); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    margin-bottom: 0.5rem; letter-spacing: -1px;
+  }
+  .hero .subtitle { color: var(--text-secondary); font-size: 1rem; max-width: 760px; margin: 0 auto 1.25rem; }
+  .hero .badges { display: flex; gap: 0.6rem; justify-content: center; flex-wrap: wrap; }
+  .badge {
+    display: inline-flex; align-items: center; gap: 0.35rem;
+    padding: 0.35rem 0.85rem; border-radius: 20px;
+    font-size: 0.75rem; font-weight: 600;
+    border: 1px solid var(--border); background: var(--bg-card);
+  }
+  .badge.aws { border-color: var(--aws-orange); color: var(--aws-orange); }
+  .badge.gcp { border-color: var(--gcp-blue); color: var(--gcp-blue); }
+  .badge.azure { border-color: var(--azure-blue); color: var(--azure-blue); }
+  .badge.k8s { border-color: var(--accent-blue); color: var(--accent-blue); }
+  .badge.tf { border-color: var(--accent-purple); color: var(--accent-purple); }
+  .badge.ai { border-color: var(--accent-pink); color: var(--accent-pink); }
+
+  .container { max-width: 1440px; margin: 0 auto; padding: 0 2rem; }
+  section { padding: 3rem 0; }
+  section + section { border-top: 1px solid var(--border); }
+  .section-header { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1.75rem; }
+  .section-header .icon {
+    width: 38px; height: 38px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.1rem; flex-shrink: 0;
+  }
+  .section-header h2 { font-size: 1.45rem; font-weight: 700; letter-spacing: -0.5px; }
+  .section-header p { color: var(--text-secondary); font-size: 0.85rem; margin-top: 0.1rem; }
+
+  .card {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 1.4rem;
+    box-shadow: var(--shadow); transition: border-color 0.3s;
+  }
+  .card:hover { border-color: var(--accent-blue); }
+  .card h3 {
+    font-size: 0.95rem; font-weight: 700; margin-bottom: 0.65rem;
+    display: flex; align-items: center; gap: 0.5rem;
+  }
+  .card p, .card li { color: var(--text-secondary); font-size: 0.82rem; }
+  .card ul { list-style: none; padding: 0; }
+  .card ul li { padding: 0.25rem 0; padding-left: 1.1rem; position: relative; }
+  .card ul li::before {
+    content: ''; position: absolute; left: 0; top: 0.65rem;
+    width: 5px; height: 5px; border-radius: 50%; background: var(--accent-blue);
+  }
+
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 1.25rem; }
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 1.25rem; }
+  .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.1rem; }
+
+  .arch-diagram {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: 14px; padding: 2rem;
+    box-shadow: var(--shadow-lg); text-align: center;
+  }
+  .arch-layer {
+    display: inline-flex; align-items: center; gap: 0.6rem;
+    padding: 0.75rem 2rem; border-radius: 10px;
+    font-weight: 700; font-size: 0.82rem;
+    margin: 0.3rem 0; min-width: 320px;
+    justify-content: center; border: 1px solid transparent;
+    transition: transform 0.2s;
+  }
+  .arch-layer:hover { transform: scale(1.03); }
+  .arch-arrow { display: block; color: var(--text-muted); font-size: 1.1rem; line-height: 1; margin: 0.1rem 0; }
+
+  .layer-governance  { background: linear-gradient(135deg, #7c3aed22, #7c3aed11); border-color: #7c3aed55; color: #a78bfa; }
+  .layer-networking  { background: linear-gradient(135deg, #3b82f622, #3b82f611); border-color: #3b82f655; color: #60a5fa; }
+  .layer-compute     { background: linear-gradient(135deg, #06b6d422, #06b6d411); border-color: #06b6d455; color: #22d3ee; }
+  .layer-api         { background: linear-gradient(135deg, #10b98122, #10b98111); border-color: #10b98155; color: #34d399; }
+  .layer-data        { background: linear-gradient(135deg, #f59e0b22, #f59e0b11); border-color: #f59e0b55; color: #fbbf24; }
+  .layer-security    { background: linear-gradient(135deg, #ef444422, #ef444411); border-color: #ef444455; color: #f87171; }
+  .layer-observ      { background: linear-gradient(135deg, #ec489922, #ec489911); border-color: #ec489955; color: #f472b6; }
+  .layer-ai          { background: linear-gradient(135deg, #8b5cf622, #8b5cf611); border-color: #8b5cf655; color: #a78bfa; }
+
+  .table-wrap {
+    overflow-x: auto; border-radius: 12px;
+    border: 1px solid var(--border); box-shadow: var(--shadow);
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 0.78rem; }
+  table thead { background: var(--bg-card); }
+  table th {
+    padding: 0.75rem 0.85rem; font-weight: 700; text-align: left;
+    color: var(--text-primary); border-bottom: 2px solid var(--border); white-space: nowrap;
+  }
+  table td {
+    padding: 0.6rem 0.85rem; border-bottom: 1px solid var(--border);
+    color: var(--text-secondary); vertical-align: top;
+  }
+  table tbody tr { background: var(--bg-secondary); transition: background 0.2s; }
+  table tbody tr:nth-child(even) { background: var(--bg-card); }
+  table tbody tr:hover { background: var(--bg-hover); }
+  table th:first-child { border-left: 3px solid var(--accent-blue); }
+  .col-aws { color: var(--aws-orange); font-weight: 600; }
+  .col-gcp { color: var(--gcp-blue); font-weight: 600; }
+  .col-azure { color: var(--azure-blue); font-weight: 600; }
+
+  .code-block {
+    background: #0d1117; border: 1px solid var(--border); border-radius: 10px;
+    padding: 1.1rem 1.3rem;
+    font-family: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace;
+    font-size: 0.73rem; line-height: 1.7; overflow-x: auto; color: #c9d1d9;
+  }
+  .code-block .comment { color: #6a737d; }
+  .code-block .folder { color: #79c0ff; }
+  .code-block .file { color: #a5d6ff; }
+  .code-block .keyword { color: #ff7b72; }
+  .code-block .string { color: #a5d6ff; }
+
+  .flow-horizontal {
+    display: flex; align-items: center; gap: 0;
+    overflow-x: auto; padding: 0.75rem 0;
+    flex-wrap: wrap; justify-content: center;
+  }
+  .flow-step {
+    display: flex; align-items: center; gap: 0.4rem;
+    padding: 0.55rem 1rem; border-radius: 8px;
+    font-size: 0.75rem; font-weight: 600; white-space: nowrap;
+    border: 1px solid var(--border); background: var(--bg-card);
+  }
+  .flow-arrow { color: var(--accent-blue); font-size: 1.2rem; padding: 0 0.25rem; flex-shrink: 0; }
+
+  .tag {
+    display: inline-block; padding: 0.18rem 0.55rem; border-radius: 5px;
+    font-size: 0.67rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;
+  }
+  .tag-aws { background: #ff990022; color: var(--aws-orange); border: 1px solid #ff990044; }
+  .tag-gcp { background: #4285f422; color: var(--gcp-blue); border: 1px solid #4285f444; }
+  .tag-azure { background: #0078d422; color: var(--azure-blue); border: 1px solid #0078d444; }
+
+  .cheat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 1.1rem; }
+  .cheat-card {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 1.15rem; border-left: 3px solid var(--accent-blue);
+  }
+  .cheat-card h4 { font-size: 0.85rem; font-weight: 700; margin-bottom: 0.4rem; color: var(--accent-cyan); }
+  .cheat-card p { color: var(--text-secondary); font-size: 0.78rem; line-height: 1.65; }
+  .cheat-card code {
+    background: rgba(59,130,246,0.15); color: var(--accent-blue);
+    padding: 0.12rem 0.35rem; border-radius: 4px; font-size: 0.72rem;
+  }
+
+  .project-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.1rem; }
+  .project-card {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 1.3rem; position: relative; overflow: hidden;
+  }
+  .project-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; }
+  .project-card.pc-aws::before { background: var(--gradient-orange); }
+  .project-card.pc-gcp::before { background: var(--gradient-blue); }
+  .project-card.pc-multi::before { background: var(--gradient-purple); }
+  .project-card.pc-green::before { background: var(--gradient-green); }
+  .project-card h3 { font-size: 0.9rem; margin-bottom: 0.4rem; }
+  .project-card .desc { color: var(--text-secondary); font-size: 0.78rem; margin-bottom: 0.6rem; }
+  .project-card .tech-tags { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+  .tech-tag {
+    font-size: 0.65rem; padding: 0.18rem 0.45rem;
+    background: rgba(59,130,246,0.1); border: 1px solid rgba(59,130,246,0.25);
+    border-radius: 4px; color: var(--accent-cyan); font-weight: 600;
+  }
+
+  .migration-flow {
+    display: flex; align-items: center; justify-content: center;
+    gap: 1rem; flex-wrap: wrap; padding: 1.3rem;
+    background: var(--bg-card); border-radius: 12px;
+    border: 1px solid var(--border); margin: 0.75rem 0;
+  }
+  .migration-box {
+    padding: 0.85rem 1.3rem; border-radius: 10px;
+    text-align: center; font-weight: 700; font-size: 0.82rem; min-width: 170px;
+  }
+  .migration-box.old { background: rgba(239,68,68,0.15); border: 1px solid rgba(239,68,68,0.4); color: #f87171; }
+  .migration-box.arrow-box { background: none; border: none; color: var(--accent-blue); font-size: 1.8rem; min-width: auto; }
+  .migration-box.new { background: rgba(16,185,129,0.15); border: 1px solid rgba(16,185,129,0.4); color: #34d399; }
+
+  .compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
+  @media (max-width: 768px) { .compare-grid { grid-template-columns: 1fr; } }
+  .compare-card {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 1.3rem;
+  }
+  .compare-card h3 { margin-bottom: 0.4rem; }
+  .compare-card .highlight { font-size: 0.78rem; color: var(--text-secondary); margin-bottom: 0.75rem; }
+
+  .quote-block {
+    background: var(--bg-card); border-left: 3px solid var(--accent-cyan);
+    border-radius: 0 10px 10px 0; padding: 1.1rem 1.3rem;
+    margin: 1rem 0; font-size: 0.8rem; color: var(--text-secondary);
+    line-height: 1.7; font-style: italic;
+  }
+  .quote-block strong { color: var(--text-primary); font-style: normal; }
+
+  .layer-label {
+    display: inline-block; font-size: 0.63rem; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 1.5px;
+    color: var(--text-muted); margin-bottom: 0.4rem;
+  }
+
+  .bullet-item { color: var(--text-secondary); font-size: 0.8rem; padding: 0.2rem 0 0.2rem 1.1rem; position: relative; }
+  .bullet-item::before {
+    content: ''; position: absolute; left: 0; top: 0.6rem;
+    width: 5px; height: 5px; border-radius: 50%;
+  }
+  .bullet-item.red::before { background: var(--accent-red); }
+
+  footer {
+    text-align: center; padding: 2rem;
+    border-top: 1px solid var(--border);
+    color: var(--text-muted); font-size: 0.75rem;
+  }
+
+  @media (max-width: 900px) {
+    .hero h1 { font-size: 1.7rem; }
+    .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+    .arch-layer { min-width: 240px; font-size: 0.75rem; padding: 0.6rem 1.3rem; }
+    nav .nav-links a { font-size: 0.6rem; padding: 0.18rem 0.35rem; }
+  }
+
+  .glow-blue { box-shadow: 0 0 20px rgba(59,130,246,0.12); }
+  .glow-green { box-shadow: 0 0 20px rgba(16,185,129,0.12); }
+  .glow-purple { box-shadow: 0 0 20px rgba(139,92,246,0.12); }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-inner">
+    <div class="logo">MULTI-CLOUD COMMAND CENTER</div>
+    <div class="nav-links">
+      <a href="#big-image">Big Image</a>
+      <a href="#layers">Layers</a>
+      <a href="#cloud-map">Cloud Map</a>
+      <a href="#terraform">Terraform</a>
+      <a href="#networking">Networking</a>
+      <a href="#kubernetes">Kubernetes</a>
+      <a href="#service-mesh">Mesh</a>
+      <a href="#api-platform">API</a>
+      <a href="#storage">Storage</a>
+      <a href="#databases">Databases</a>
+      <a href="#messaging">Events</a>
+      <a href="#data-platform">Data</a>
+      <a href="#mobile-obs">Mobile</a>
+      <a href="#cicd">CI/CD</a>
+      <a href="#security">Security</a>
+      <a href="#observability">Observability</a>
+      <a href="#ai-platform">AI/RAG</a>
+      <a href="#interview-answers">Interviews</a>
+      <a href="#cheat-sheet">Q&amp;A</a>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<header class="hero">
+  <h1>Multi-Cloud Master Architecture</h1>
+  <p class="subtitle">Enterprise command center dashboard for DevOps, SRE, Platform Engineering, and Cloud Architecture interviews. Anchored to real projects: ITOPS Migration, LeaderTools/RankTracker, Power of 3, GCP Platform.</p>
+  <div class="badges">
+    <span class="badge aws">&#9679; AWS (Deep)</span>
+    <span class="badge gcp">&#9679; GCP (Production)</span>
+    <span class="badge azure">&#9679; Azure (Fluent)</span>
+    <span class="badge k8s">&#9679; Kubernetes</span>
+    <span class="badge tf">&#9679; Terraform</span>
+    <span class="badge ai">&#9679; AI / ML</span>
+  </div>
+</header>
+
+<!-- ===== 1. BIG IMAGE ===== -->
+<section id="big-image">
+<div class="container">
+  <div class="section-header">
+    <div class="icon" style="background:var(--gradient-blue);">&#9741;</div>
+    <div><h2>Multi-Cloud Architecture &mdash; The Big Image</h2><p>Real projects mapped across cloud providers, platforms, and layers</p></div>
+  </div>
+
+  <div class="project-cards" style="margin-bottom:1.5rem;">
+    <div class="project-card pc-aws">
+      <h3>ITOPS Account Migration</h3>
+      <p class="desc">Audited 40+ AWS accounts. Defined OU structure, SCPs, tagging standards, access models. Identified $X/month in unused resources (orphaned EBS, idle NAT gateways, unattached EIPs). Standardized infrastructure with Terraform. Account Factory for Terraform vends new accounts with baseline VPC, IAM, Config rules.</p>
+      <div class="tech-tags">
+        <span class="tech-tag">Organizations</span><span class="tech-tag">Control Tower</span><span class="tech-tag">SCPs</span><span class="tech-tag">Account Factory</span><span class="tech-tag">IAM</span><span class="tech-tag">VPC</span><span class="tech-tag">Config</span><span class="tech-tag">Terraform</span>
+      </div>
+    </div>
+    <div class="project-card pc-multi">
+      <h3>LeaderTools Platform (RankTracker)</h3>
+      <p class="desc">EKS platform with Karpenter autoscaling (~35% EC2 savings), ALB ingress, ArgoCD GitOps, Argo Rollouts for canary (10% &#8594; observe &#8594; promote/rollback). Terraform: <code>eks.tf</code>, <code>eks-karpenter.tf</code>, <code>eks-argocd.tf</code>, <code>eks-alb-ingress.tf</code>, <code>eks-metrics-server.tf</code>. Environments: prd, prf, qas.</p>
+      <div class="tech-tags">
+        <span class="tech-tag">EKS</span><span class="tech-tag">Karpenter</span><span class="tech-tag">ArgoCD</span><span class="tech-tag">Argo Rollouts</span><span class="tech-tag">ALB</span><span class="tech-tag">Helm</span><span class="tech-tag">ECR</span><span class="tech-tag">RDS</span><span class="tech-tag">ElastiCache</span><span class="tech-tag">GitLab CI</span>
+      </div>
+    </div>
+    <div class="project-card pc-green">
+      <h3>Power of 3 Application</h3>
+      <p class="desc">Production workload with Helm releases managing PodDisruptionBudget, HPA (3&#8594;20 replicas on CPU), cert-manager TLS, readiness probes. Event-driven architecture with SNS/SQS, DynamoDB, S3, WAF, and Secrets Manager.</p>
+      <div class="tech-tags">
+        <span class="tech-tag">Helm</span><span class="tech-tag">HPA</span><span class="tech-tag">PDB</span><span class="tech-tag">cert-manager</span><span class="tech-tag">S3</span><span class="tech-tag">DynamoDB</span><span class="tech-tag">SNS/SQS</span><span class="tech-tag">WAF</span><span class="tech-tag">CloudWatch</span>
+      </div>
+    </div>
+    <div class="project-card pc-gcp">
+      <h3>GCP Platform Engineering</h3>
+      <p class="desc">Apigee API proxies with shared flows (OAuth2, JWT, SpikeArrest, Quota, ThreatProtection). GKE clusters with Workload Identity via Terraform. Firebase Crashlytics migration with IAM. Cloud Composer ETL &#8594; Dataflow &#8594; BigQuery. VPC with secondary ranges, Cloud NAT, Private Service Connect.</p>
+      <div class="tech-tags">
+        <span class="tech-tag">Apigee</span><span class="tech-tag">GKE</span><span class="tech-tag">Firebase</span><span class="tech-tag">Cloud Composer</span><span class="tech-tag">Dataflow</span><span class="tech-tag">BigQuery</span><span class="tech-tag">Shared VPC</span><span class="tech-tag">Secret Manager</span><span class="tech-tag">Terraform</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="arch-diagram glow-blue">
+    <div class="layer-label">End-to-End Architecture Flow</div>
+    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap:0.85rem; text-align:center; margin-top:0.75rem;">
+      <div style="background:rgba(139,92,246,0.1); border:1px solid rgba(139,92,246,0.3); border-radius:10px; padding:1rem;">
+        <div style="font-size:1.3rem;">&#128101;</div>
+        <div style="font-weight:700; font-size:0.8rem; color:#a78bfa;">Clients</div>
+        <div style="font-size:0.68rem; color:var(--text-muted);">Web / Mobile / SDK</div>
+      </div>
+      <div style="background:rgba(59,130,246,0.1); border:1px solid rgba(59,130,246,0.3); border-radius:10px; padding:1rem;">
+        <div style="font-size:1.3rem;">&#127760;</div>
+        <div style="font-weight:700; font-size:0.8rem; color:#60a5fa;">Edge / CDN / WAF</div>
+        <div style="font-size:0.68rem; color:var(--text-muted);">CloudFront / Cloud CDN / Front Door</div>
+      </div>
+      <div style="background:rgba(16,185,129,0.1); border:1px solid rgba(16,185,129,0.3); border-radius:10px; padding:1rem;">
+        <div style="font-size:1.3rem;">&#128274;</div>
+        <div style="font-weight:700; font-size:0.8rem; color:#34d399;">API Gateway</div>
+        <div style="font-size:0.68rem; color:var(--text-muted);">Apigee / API GW / APIM</div>
+      </div>
+      <div style="background:rgba(6,182,212,0.1); border:1px solid rgba(6,182,212,0.3); border-radius:10px; padding:1rem;">
+        <div style="font-size:1.3rem;">&#9881;</div>
+        <div style="font-weight:700; font-size:0.8rem; color:#22d3ee;">Kubernetes</div>
+        <div style="font-size:0.68rem; color:var(--text-muted);">EKS / GKE / AKS</div>
+      </div>
+      <div style="background:rgba(245,158,11,0.1); border:1px solid rgba(245,158,11,0.3); border-radius:10px; padding:1rem;">
+        <div style="font-size:1.3rem;">&#128451;</div>
+        <div style="font-weight:700; font-size:0.8rem; color:#fbbf24;">Data Layer</div>
+        <div style="font-size:0.68rem; color:var(--text-muted);">RDS / Spanner / Cosmos DB</div>
+      </div>
+      <div style="background:rgba(236,72,153,0.1); border:1px solid rgba(236,72,153,0.3); border-radius:10px; padding:1rem;">
+        <div style="font-size:1.3rem;">&#128065;</div>
+        <div style="font-weight:700; font-size:0.8rem; color:#f472b6;">Observability</div>
+        <div style="font-size:0.68rem; color:var(--text-muted);">Prometheus / Grafana / OTel</div>
+      </div>
+    </div>
+    <div style="margin-top:1rem; padding:0.8rem; background:rgba(59,130,246,0.05); border-radius:8px;">
+      <div style="font-size:0.68rem; color:var(--text-muted); font-weight:600; letter-spacing:1px; text-transform:uppercase; margin-bottom:0.35rem;">Cross-Cutting Concerns</div>
+      <div style="display:flex; gap:0.5rem; justify-content:center; flex-wrap:wrap;">
+        <span style="font-size:0.7rem; padding:0.25rem 0.65rem; background:rgba(239,68,68,0.12); border:1px solid rgba(239,68,68,0.3); border-radius:6px; color:#f87171; font-weight:600;">Security &amp; IAM</span>
+        <span style="font-size:0.7rem; padding:0.25rem 0.65rem; background:rgba(139,92,246,0.12); border:1px solid rgba(139,92,246,0.3); border-radius:6px; color:#a78bfa; font-weight:600;">Terraform IaC</span>
+        <span style="font-size:0.7rem; padding:0.25rem 0.65rem; background:rgba(16,185,129,0.12); border:1px solid rgba(16,185,129,0.3); border-radius:6px; color:#34d399; font-weight:600;">CI/CD (GitLab CI)</span>
+        <span style="font-size:0.7rem; padding:0.25rem 0.65rem; background:rgba(245,158,11,0.12); border:1px solid rgba(245,158,11,0.3); border-radius:6px; color:#fbbf24; font-weight:600;">GitOps (ArgoCD)</span>
+        <span style="font-size:0.7rem; padding:0.25rem 0.65rem; background:rgba(6,182,212,0.12); border:1px solid rgba(6,182,212,0.3); border-radius:6px; color:#22d3ee; font-weight:600;">Cost Governance</span>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ===== 2. ARCHITECTURE LAYERS ===== -->
+<section id="layers">
+<div class="container">
+  <div class="section-header">
+    <div class="icon" style="background:var(--gradient-purple);">&#9776;</div>
+    <div><h2>Architecture Layers</h2><p>Enterprise cloud platform layer model &mdash; the spine of every interview answer</p></div>
+  </div>
+  <div class="arch-diagram glow-purple">
+    <div class="arch-layer layer-governance">&#127963; Governance &mdash; Organizations, SCPs, Org Policies, Azure Policy, Landing Zones</div>
+    <span class="arch-arrow">&#8595;</span>
+    <div class="arch-layer layer-governance" style="border-color:#6d28d955; color:#c4b5fd;">&#9874; Terraform / IaC &mdash; Modules, State, CI/CD Pipelines, Drift Detection</div>
+    <span class="arch-arrow">&#8595;</span>
+    <div class="arch-layer layer-networking">&#127760; Networking &mdash; VPC, Shared VPC, Hub-Spoke, TGW, NAT, PrivateLink, DNS</div>
+    <span class="arch-arrow">&#8595;</span>
+    <div class="arch-layer layer-compute">&#9881; Compute / Kubernetes &mdash; EKS, GKE, AKS, Karpenter, Lambda, Cloud Run</div>
+    <span class="arch-arrow">&#8595;</span>
+    <div class="arch-layer layer-api">&#128279; API Platform &mdash; Apigee, API Gateway, APIM, Service Mesh (Istio)</div>
+    <span class="arch-arrow">&#8595;</span>
+    <div class="arch-layer layer-data">&#128451; Data Platform &mdash; RDS, Spanner, BigQuery, Kafka, ETL Pipelines</div>
+    <span class="arch-arrow">&#8595;</span>
+    <div class="arch-layer layer-security">&#128274; Security &mdash; IAM, IRSA/WI, KMS, WAF, SOAR, XDR, SIEM, Zero Trust</div>
+    <span class="arch-arrow">&#8595;</span>
+    <div class="arch-layer layer-observ">&#128065; Observability &mdash; Prometheus, Grafana, OTel, SLOs, Burn-Rate Alerting</div>
+    <span class="arch-arrow">&#8595;</span>
+    <div class="arch-layer layer-ai">&#129302; AI / ML Platform &mdash; Bedrock, Vertex AI, Azure OpenAI, RAG, MCP, GPU</div>
+  </div>
+</div>
+</section>
+
+<!-- ===== 3. CLOUD SERVICE MAPPING (COMPLETE - 60+ rows) ===== -->
+<section id="cloud-map">
+<div class="container">
+  <div class="section-header">
+    <div class="icon" style="background:var(--gradient-green);">&#128506;</div>
+    <div><h2>Multi-Cloud Service Mapping &mdash; Complete</h2><p>60+ services mapped side-by-side across AWS, GCP, and Azure</p></div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Job</th><th><span style="color:var(--aws-orange);">&#9679;</span> AWS</th><th><span style="color:var(--gcp-blue);">&#9679;</span> GCP</th><th><span style="color:var(--azure-blue);">&#9679;</span> Azure</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Org tree</strong></td><td class="col-aws">Organizations &#8594; OUs &#8594; Accounts</td><td class="col-gcp">Org &#8594; Folders &#8594; Projects</td><td class="col-azure">Tenant &#8594; MGs &#8594; Subs &#8594; RGs</td></tr>
+        <tr><td><strong>Guardrails</strong></td><td class="col-aws">SCPs</td><td class="col-gcp">Org policies + IAM Deny</td><td class="col-azure">Azure Policy + deny assignments</td></tr>
+        <tr><td><strong>Landing zone</strong></td><td class="col-aws">Control Tower + AFT</td><td class="col-gcp">CFT / Terraform blueprints</td><td class="col-azure">Azure Landing Zone (CAF)</td></tr>
+        <tr><td><strong>Audit</strong></td><td class="col-aws">CloudTrail</td><td class="col-gcp">Cloud Audit Logs</td><td class="col-azure">Activity Log</td></tr>
+        <tr><td><strong>Posture</strong></td><td class="col-aws">Security Hub</td><td class="col-gcp">Security Command Center</td><td class="col-azure">Defender for Cloud</td></tr>
+        <tr><td><strong>IaC</strong></td><td class="col-aws">Terraform + CloudFormation</td><td class="col-gcp">Terraform + CFT</td><td class="col-azure">Terraform + Bicep</td></tr>
+        <tr><td><strong>State backend</strong></td><td class="col-aws">S3 + DynamoDB</td><td class="col-gcp">GCS</td><td class="col-azure">Storage Account</td></tr>
+        <tr><td><strong>VPC / network</strong></td><td class="col-aws">VPC</td><td class="col-gcp">VPC (global)</td><td class="col-azure">VNet</td></tr>
+        <tr><td><strong>NAT</strong></td><td class="col-aws">NAT Gateway</td><td class="col-gcp">Cloud NAT</td><td class="col-azure">NAT Gateway</td></tr>
+        <tr><td><strong>Private PaaS</strong></td><td class="col-aws">PrivateLink / VPC Endpoints</td><td class="col-gcp">Private Service Connect</td><td class="col-azure">Private Endpoints</td></tr>
+        <tr><td><strong>Hub pattern</strong></td><td class="col-aws">Transit Gateway</td><td class="col-gcp">Shared VPC</td><td class="col-azure">Hub VNet + Firewall + vWAN</td></tr>
+        <tr><td><strong>Dedicated link</strong></td><td class="col-aws">Direct Connect</td><td class="col-gcp">Cloud Interconnect</td><td class="col-azure">ExpressRoute</td></tr>
+        <tr><td><strong>VPN</strong></td><td class="col-aws">Site-to-Site VPN</td><td class="col-gcp">Cloud VPN</td><td class="col-azure">VPN Gateway</td></tr>
+        <tr><td><strong>DNS</strong></td><td class="col-aws">Route 53</td><td class="col-gcp">Cloud DNS</td><td class="col-azure">Azure DNS</td></tr>
+        <tr><td><strong>Firewall</strong></td><td class="col-aws">Network Firewall + SGs</td><td class="col-gcp">VPC Firewall + VPC SC</td><td class="col-azure">Azure Firewall + NSGs</td></tr>
+        <tr><td><strong>K8s</strong></td><td class="col-aws">EKS</td><td class="col-gcp">GKE</td><td class="col-azure">AKS</td></tr>
+        <tr><td><strong>Serverless containers</strong></td><td class="col-aws">Fargate</td><td class="col-gcp">Cloud Run</td><td class="col-azure">Container Apps</td></tr>
+        <tr><td><strong>Functions</strong></td><td class="col-aws">Lambda</td><td class="col-gcp">Cloud Functions</td><td class="col-azure">Azure Functions</td></tr>
+        <tr><td><strong>VMs</strong></td><td class="col-aws">EC2</td><td class="col-gcp">Compute Engine</td><td class="col-azure">Virtual Machines</td></tr>
+        <tr><td><strong>Node autoscaling</strong></td><td class="col-aws">Karpenter</td><td class="col-gcp">Autopilot / NAP</td><td class="col-azure">Karpenter (preview) / KEDA</td></tr>
+        <tr><td><strong>Container registry</strong></td><td class="col-aws">ECR</td><td class="col-gcp">Artifact Registry</td><td class="col-azure">ACR</td></tr>
+        <tr><td><strong>Object storage</strong></td><td class="col-aws">S3</td><td class="col-gcp">Cloud Storage</td><td class="col-azure">Blob Storage</td></tr>
+        <tr><td><strong>Block storage</strong></td><td class="col-aws">EBS</td><td class="col-gcp">Persistent Disk</td><td class="col-azure">Managed Disks</td></tr>
+        <tr><td><strong>File storage</strong></td><td class="col-aws">EFS</td><td class="col-gcp">Filestore</td><td class="col-azure">Azure Files</td></tr>
+        <tr><td><strong>Relational DB</strong></td><td class="col-aws">RDS / Aurora</td><td class="col-gcp">Cloud SQL / AlloyDB / Spanner</td><td class="col-azure">Azure SQL / PG Flexible</td></tr>
+        <tr><td><strong>NoSQL</strong></td><td class="col-aws">DynamoDB</td><td class="col-gcp">Firestore / Bigtable</td><td class="col-azure">Cosmos DB</td></tr>
+        <tr><td><strong>Cache</strong></td><td class="col-aws">ElastiCache</td><td class="col-gcp">Memorystore</td><td class="col-azure">Azure Cache for Redis</td></tr>
+        <tr><td><strong>Event router</strong></td><td class="col-aws">EventBridge</td><td class="col-gcp">Eventarc</td><td class="col-azure">Event Grid</td></tr>
+        <tr><td><strong>Queues</strong></td><td class="col-aws">SQS</td><td class="col-gcp">Pub/Sub (pull)</td><td class="col-azure">Service Bus</td></tr>
+        <tr><td><strong>Pub/Sub</strong></td><td class="col-aws">SNS</td><td class="col-gcp">Pub/Sub (push)</td><td class="col-azure">Event Grid</td></tr>
+        <tr><td><strong>Kafka</strong></td><td class="col-aws">MSK</td><td class="col-gcp">Managed Kafka / Pub/Sub</td><td class="col-azure">Event Hubs (Kafka API)</td></tr>
+        <tr><td><strong>Streaming</strong></td><td class="col-aws">Kinesis</td><td class="col-gcp">Dataflow</td><td class="col-azure">Stream Analytics</td></tr>
+        <tr><td><strong>ETL</strong></td><td class="col-aws">Glue</td><td class="col-gcp">Dataflow</td><td class="col-azure">Data Factory</td></tr>
+        <tr><td><strong>Spark</strong></td><td class="col-aws">EMR</td><td class="col-gcp">Dataproc</td><td class="col-azure">Databricks</td></tr>
+        <tr><td><strong>Orchestration</strong></td><td class="col-aws">Step Functions / MWAA</td><td class="col-gcp">Composer / Workflows</td><td class="col-azure">Logic Apps / Data Factory</td></tr>
+        <tr><td><strong>Warehouse</strong></td><td class="col-aws">Redshift</td><td class="col-gcp">BigQuery</td><td class="col-azure">Synapse</td></tr>
+        <tr><td><strong>Query-in-place</strong></td><td class="col-aws">Athena</td><td class="col-gcp">BigQuery external</td><td class="col-azure">Synapse Serverless</td></tr>
+        <tr><td><strong>API gateway</strong></td><td class="col-aws">API GW / ALB</td><td class="col-gcp">Apigee</td><td class="col-azure">APIM</td></tr>
+        <tr><td><strong>CDN</strong></td><td class="col-aws">CloudFront</td><td class="col-gcp">Cloud CDN</td><td class="col-azure">Front Door</td></tr>
+        <tr><td><strong>WAF / DDoS</strong></td><td class="col-aws">WAF + Shield</td><td class="col-gcp">Cloud Armor</td><td class="col-azure">WAF + DDoS Protection</td></tr>
+        <tr><td><strong>Secrets</strong></td><td class="col-aws">Secrets Manager</td><td class="col-gcp">Secret Manager</td><td class="col-azure">Key Vault</td></tr>
+        <tr><td><strong>KMS</strong></td><td class="col-aws">KMS</td><td class="col-gcp">Cloud KMS</td><td class="col-azure">Key Vault keys</td></tr>
+        <tr><td><strong>Pod &#8594; IAM</strong></td><td class="col-aws">IRSA</td><td class="col-gcp">Workload Identity</td><td class="col-azure">Workload ID</td></tr>
+        <tr><td><strong>Human SSO</strong></td><td class="col-aws">IAM Identity Center</td><td class="col-gcp">Cloud Identity</td><td class="col-azure">Entra ID + PIM</td></tr>
+        <tr><td><strong>Threat detection</strong></td><td class="col-aws">GuardDuty</td><td class="col-gcp">SCC</td><td class="col-azure">Defender</td></tr>
+        <tr><td><strong>SIEM</strong></td><td class="col-aws">Security Lake + Athena</td><td class="col-gcp">Chronicle</td><td class="col-azure">Sentinel</td></tr>
+        <tr><td><strong>LLM API</strong></td><td class="col-aws">Bedrock</td><td class="col-gcp">Vertex AI</td><td class="col-azure">Azure OpenAI</td></tr>
+        <tr><td><strong>ML platform</strong></td><td class="col-aws">SageMaker</td><td class="col-gcp">Vertex AI</td><td class="col-azure">Azure ML</td></tr>
+        <tr><td><strong>GPU</strong></td><td class="col-aws">p5/g5/g6 (H100/A10G/L4)</td><td class="col-gcp">a3/a2/g2 (H100/A100/L4)</td><td class="col-azure">NC/ND/NV series</td></tr>
+        <tr><td><strong>Metrics</strong></td><td class="col-aws">CloudWatch</td><td class="col-gcp">Cloud Monitoring</td><td class="col-azure">Azure Monitor</td></tr>
+        <tr><td><strong>Logs</strong></td><td class="col-aws">CloudWatch Logs</td><td class="col-gcp">Cloud Logging</td><td class="col-azure">Log Analytics</td></tr>
+        <tr><td><strong>Traces</strong></td><td class="col-aws">X-Ray</td><td class="col-gcp">Cloud Trace</td><td class="col-azure">App Insights</td></tr>
+        <tr><td><strong>CI/CD</strong></td><td class="col-aws">CodePipeline / GitHub Actions</td><td class="col-gcp">Cloud Build</td><td class="col-azure">Azure Pipelines</td></tr>
+        <tr><td><strong>GitOps</strong></td><td class="col-aws">ArgoCD / Flux</td><td class="col-gcp">ArgoCD / Flux</td><td class="col-azure">ArgoCD / Flux</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+</section>
+
+<!-- ===== 4. TERRAFORM ===== -->
+<section id="terraform">
+<div class="container">
+  <div class="section-header">
+    <div class="icon" style="background:linear-gradient(135deg, #7c3aed, #6d28d9);">&#9874;</div>
+    <div><h2>Terraform Infrastructure Creation</h2><p>Module structure, remote state, CI/CD, scanning, drift detection &mdash; anchored to LeaderTools &amp; GCP</p></div>
+  </div>
+  <div class="grid-2">
+    <div class="card" style="height:100%;">
+      <h3>&#128193; Real Folder Structure (LeaderTools)</h3>
+      <div class="code-block">
+<span class="folder">terraform/</span>
+<span class="folder">&#9500;&#9472;&#9472; modules/</span>
+<span class="folder">&#9474;   &#9500;&#9472;&#9472; vpc/</span>              <span class="comment"># AWS VPC or GCP network or Azure VNet</span>
+<span class="folder">&#9474;   &#9500;&#9472;&#9472; eks/</span>              <span class="comment"># EKS cluster + node groups + IRSA</span>
+<span class="folder">&#9474;   &#9500;&#9472;&#9472; gke/</span>              <span class="comment"># GKE cluster + Workload Identity</span>
+<span class="folder">&#9474;   &#9500;&#9472;&#9472; aks/</span>              <span class="comment"># AKS cluster + managed identity</span>
+<span class="folder">&#9474;   &#9500;&#9472;&#9472; rds/</span>              <span class="comment"># RDS / Aurora</span>
+<span class="folder">&#9474;   &#9500;&#9472;&#9472; helm-release/</span>     <span class="comment"># Wrapper for helm_release</span>
+<span class="folder">&#9474;   &#9492;&#9472;&#9472; iam-roles/</span>        <span class="comment"># CI deployer, app roles</span>
+<span class="folder">&#9500;&#9472;&#9472; foundation/</span>           <span class="comment"># Org, accounts, IAM baseline, KMS</span>
+<span class="folder">&#9500;&#9472;&#9472; platform/</span>             <span class="comment"># Networking, databases, queues</span>
+<span class="folder">&#9500;&#9472;&#9472; workloads/</span>            <span class="comment"># Helm: ArgoCD, ALB ingress, Karpenter</span>
+<span class="folder">&#9500;&#9472;&#9472; environments/</span>
+<span class="folder">&#9474;   &#9500;&#9472;&#9472; prd/</span>
+<span class="file">&#9474;   &#9474;   &#9500;&#9472;&#9472; backend.hcl</span>       <span class="comment"># Separate state key</span>
+<span class="file">&#9474;   &#9474;   &#9492;&#9472;&#9472; variables.tfvars</span>  <span class="comment"># Large instances, 3+ replicas</span>
+<span class="folder">&#9474;   &#9500;&#9472;&#9472; qas/</span>
+<span class="folder">&#9474;   &#9492;&#9472;&#9472; prf/</span>
+<span class="file">&#9500;&#9472;&#9472; backend.tf</span>
+<span class="file">&#9500;&#9472;&#9472; provider.tf</span>
+<span class="file">&#9500;&#9472;&#9472; variables.tf</span>       <span class="comment"># Sane defaults for dev</span>
+<span class="file">&#9500;&#9472;&#9472; outputs.tf</span>
+<span class="file">&#9492;&#9472;&#9472; versions.tf</span>
+      </div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:1rem;">
+      <div class="card">
+        <h3>&#128640; Remote State Management</h3>
+        <div class="table-wrap" style="margin-top:0.5rem;">
+          <table><thead><tr><th>Cloud</th><th>Backend</th><th>Locking</th></tr></thead>
+          <tbody>
+            <tr><td><strong>AWS</strong></td><td>S3 bucket (versioned, encrypted)</td><td>DynamoDB table (LockID)</td></tr>
+            <tr><td><strong>GCP</strong></td><td>GCS bucket (versioned)</td><td>Built-in or external</td></tr>
+            <tr><td><strong>Azure</strong></td><td>Storage Account &#8594; blob container</td><td>Blob lease lock</td></tr>
+          </tbody></table>
+        </div>
+        <p style="margin-top:0.5rem;">State is <strong>never committed to Git</strong>. Only CI writes state. Developers run <code>plan</code> locally.</p>
+      </div>
+      <div class="card">
+        <h3>&#128272; CI Identity (No Long-Lived Keys)</h3>
+        <div class="table-wrap" style="margin-top:0.5rem;">
+          <table><thead><tr><th>Platform</th><th>Method</th></tr></thead>
+          <tbody>
+            <tr><td><strong>GitLab CI &#8594; AWS</strong></td><td>OIDC: GitLab JWT &#8594; STS AssumeRoleWithWebIdentity &#8594; short-lived creds</td></tr>
+            <tr><td><strong>GitLab CI &#8594; GCP</strong></td><td>OIDC: Workload Identity Federation pool trusts GitLab &#8594; google_service_account</td></tr>
+            <tr><td><strong>GitHub &#8594; Azure</strong></td><td>OIDC: Entra federated credential trusts GitHub &#8594; az login --federated-token</td></tr>
+          </tbody></table>
+        </div>
+      </div>
+      <div class="card">
+        <h3>&#128737; Security Scanning &amp; Drift</h3>
+        <ul>
+          <li><strong>tfsec:</strong> S3 without encryption, SG open to 0.0.0.0/0, RDS without Multi-AZ, IAM wildcards</li>
+          <li><strong>Checkov:</strong> Terraform, CloudFormation, K8s manifests, Dockerfiles, CIS benchmarks</li>
+          <li><strong>tflint:</strong> Deprecated syntax, invalid resource arguments, naming conventions</li>
+          <li><strong>OPA / Sentinel:</strong> "no public S3 in prod OU", "all RDS must use KMS"</li>
+          <li><strong>Infracost:</strong> Cost estimation before apply</li>
+          <li><strong>Drift:</strong> Nightly <code>terraform plan</code>; diff = someone made a console change. Alert to Slack. Import or revert.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div style="margin-top:1.25rem;">
+    <div class="layer-label">Terraform CI/CD Pipeline</div>
+    <div class="flow-horizontal">
+      <div class="flow-step" style="border-color:#8b5cf6;">&#128221; PR / MR</div><span class="flow-arrow">&#10132;</span>
+      <div class="flow-step" style="border-color:#3b82f6;">fmt + validate</div><span class="flow-arrow">&#10132;</span>
+      <div class="flow-step" style="border-color:#ef4444;">tfsec + Checkov</div><span class="flow-arrow">&#10132;</span>
+      <div class="flow-step" style="border-color:#f59e0b;">Infracost</div><span class="flow-arrow">&#10132;</span>
+      <div class="flow-step" style="border-color:#3b82f6;">terraform plan</div><span class="flow-arrow">&#10132;</span>
+      <div class="flow-step" style="border-color:#10b981;">&#9989; Manual Approve</div><span class="flow-arrow">&#10132;</span>
+      <div class="flow-step" style="border-color:#06b6d4;">terraform apply</div><span class="flow-arrow">&#10132;</span>
+      <div class="flow-step" style="border-color:#ec4899;">Smoke Test</div>
+    </div>
+  </div>
+  <div class="quote-block" style="margin-top:1rem;">
+    <strong>LeaderTools Story:</strong> "The Terraform codebase lives in <code>leadertools/terraform/</code>. Foundation modules provision the VPC with public, private, and isolated subnets. The EKS module creates the cluster with Karpenter. Separate Helm release modules deploy ALB ingress, ArgoCD, Argo Rollouts, and metrics server. Each environment has its own <code>backend.hcl</code> and <code>variables.tfvars</code>. GitLab CI runs plan on every MR, posts the diff as a comment, runs tfsec/Checkov, and only applies after manual approval."
+  </div>
+</div>
+</section>
+
+<!-- ===== 5. NETWORKING ===== -->
+<section id="networking">
+<div class="container">
+  <div class="section-header">
+    <div class="icon" style="background:var(--gradient-blue);">&#127760;</div>
+    <div><h2>Networking Architecture</h2><p>VPC, hub-and-spoke, private connectivity, DNS &mdash; per cloud with real project stories</p></div>
+  </div>
+  <div class="grid-3">
+    <div class="card">
+      <h3><span class="tag tag-aws">AWS</span> Networking</h3>
+      <ul>
+        <li><strong>VPC:</strong> Isolated network per region, CIDR blocks</li>
+        <li><strong>Subnets:</strong> Public (IGW), Private (NAT), Isolated (no internet)</li>
+        <li><strong>NAT Gateway:</strong> Private subnets reach internet for updates</li>
+        <li><strong>Transit Gateway:</strong> Hub connecting multiple VPCs + on-prem</li>
+        <li><strong>PrivateLink:</strong> S3, ECR, Bedrock via private IP, traffic on AWS backbone</li>
+        <li><strong>Security Groups:</strong> Stateful firewall per ENI. ALB SG: 443 from internet. Node SG: from ALB only. RDS SG: 5432 from nodes only.</li>
+        <li><strong>Direct Connect:</strong> Dedicated 1/10 Gbps physical link to on-prem</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3><span class="tag tag-gcp">GCP</span> Networking</h3>
+      <ul>
+        <li><strong>VPC:</strong> Global (spans all regions). Subnets are regional.</li>
+        <li><strong>Secondary ranges:</strong> For GKE pod and service CIDRs</li>
+        <li><strong>Cloud NAT:</strong> Managed NAT for private instances</li>
+        <li><strong>Shared VPC:</strong> Host project owns VPC; service projects attach</li>
+        <li><strong>PSC:</strong> Private Service Connect &mdash; GCP's PrivateLink</li>
+        <li><strong>VPC Service Controls:</strong> API-level perimeter, prevent data exfiltration</li>
+        <li><strong>Cloud Interconnect:</strong> Dedicated/partner link from on-prem</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3><span class="tag tag-azure">AZURE</span> Networking</h3>
+      <ul>
+        <li><strong>VNet:</strong> Regional. No IGW &mdash; public IPs per resource.</li>
+        <li><strong>Azure Firewall:</strong> Managed L3-L7 in hub VNet</li>
+        <li><strong>UDRs:</strong> Force 0.0.0.0/0 through hub firewall</li>
+        <li><strong>Private Endpoints:</strong> SQL, Key Vault, Storage via private IP</li>
+        <li><strong>Virtual WAN:</strong> Managed hub-spoke at scale</li>
+        <li><strong>NSGs:</strong> Stateful security rules on subnets/NICs</li>
+        <li><strong>ExpressRoute:</strong> Dedicated link, 50 Mbps &ndash; 10 Gbps</li>
+      </ul>
+    </div>
+  </div>
+  <div class="quote-block" style="margin-top:1rem;">
+    <strong>LeaderTools:</strong> "VPC has 3 AZs. Each AZ: public subnet (ALB), private subnet (EKS nodes), isolated subnet (RDS). ALB SG allows 443 from internet. EKS node SG allows only from ALB SG. RDS SG allows 5432 only from node SG. Nodes pull images through VPC endpoint for ECR."<br><br>
+    <strong>GCP:</strong> "VPC with primary subnets + secondary ranges for GKE pods/services. Cloud NAT for outbound. Apigee connected to GKE via Private Service Connect &mdash; API traffic never traverses public internet."<br><br>
+    <strong>Azure (JD):</strong> "Hub VNet: Azure Firewall + VPN Gateway + ExpressRoute. Spoke VNets peered. UDRs send 0.0.0.0/0 through firewall. PaaS uses Private Endpoints &mdash; SQL, Key Vault, Storage never on public internet."
+  </div>
+</div>
+</section>
+
+<!-- ===== 6. KUBERNETES ===== -->
+<section id="kubernetes">
+<div class="container">
+  <div class="section-header">
+    <div class="icon" style="background:linear-gradient(135deg, #06b6d4, #3b82f6);">&#9784;</div>
+    <div><h2>Kubernetes Platform Engineering</h2><p>EKS, GKE, AKS, RBAC, Helm, ingress, ArgoCD, Karpenter &mdash; your deepest hands-on</p></div>
+  </div>
+  <div class="grid-3">
+    <div class="card">
+      <h3><span class="tag tag-aws">AWS</span> EKS (Deepest)</h3>
+      <ul>
+        <li><strong>Karpenter:</strong> Just-in-time provisioning, ~35% savings</li>
+        <li>VPC CNI (pods get real VPC IPs)</li>
+        <li>AWS LB Controller &#8594; creates ALB</li>
+        <li>IRSA for pod-to-AWS IAM</li>
+        <li>EBS CSI driver (gp3 StorageClass)</li>
+        <li>Bottlerocket OS for node AMIs</li>
+        <li><code>aws-auth</code> ConfigMap for RBAC</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3><span class="tag tag-gcp">GCP</span> GKE (Production)</h3>
+      <ul>
+        <li>VPC-native (alias IPs for pods/services)</li>
+        <li>Workload Identity (pod SA &#8594; GCP SA)</li>
+        <li>Autopilot or Standard with NAP</li>
+        <li>Binary Authorization for image trust</li>
+        <li>GKE Sandbox (gVisor)</li>
+        <li>Config Connector for GCP resources</li>
+        <li>GCP IAM roles map to K8s access</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3><span class="tag tag-azure">AZURE</span> AKS (Fluent)</h3>
+      <ul>
+        <li>Azure CNI overlay (pod IPs without subnet drain)</li>
+        <li>Entra ID integration for RBAC</li>
+        <li>Managed Identity for cluster</li>
+        <li>KEDA (native event-driven autoscaling)</li>
+        <li>Workload Identity (pod &#8594; Azure IAM)</li>
+        <li>Azure Key Vault CSI driver</li>
+        <li>Azure Policy for K8s governance</li>
+      </ul>
+    </div>
+  </div>
+
+  <div style="margin-top:1.25rem;">
+    <div class="layer-label">Karpenter vs. Cluster Autoscaler</div>
+    <div class="table-wrap">
+      <table><thead><tr><th>Aspect</th><th>Karpenter (AWS)</th><th>Cluster Autoscaler (Native)</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Provisioning</strong></td><td>Direct EC2 Fleet API. No ASGs or node groups needed.</td><td>Scales pre-defined Managed Node Groups / ASGs.</td></tr>
+        <tr><td><strong>Speed</strong></td><td>~60 seconds. Reacts to pending pods immediately.</td><td>3&ndash;5 minutes due to ASG scaling delays.</td></tr>
+        <tr><td><strong>Instance selection</strong></td><td>Auto-picks cheapest from flexible set (m5, m6i, c6i, r6i, Spot/OD).</td><td>Limited to instance types configured in node group.</td></tr>
+        <tr><td><strong>Consolidation</strong></td><td>Drains underutilized nodes, bin-packs onto fewer nodes.</td><td>Only removes empty nodes. No bin-packing.</td></tr>
+        <tr><td><strong>Cost impact</strong></td><td>~35% EC2 savings in LeaderTools.</td><td>Savings limited by fixed instance sizing.</td></tr>
+      </tbody></table>
+    </div>
+  </div>
+
+  <div class="grid-2" style="margin-top:1.25rem;">
+    <div class="card">
+      <h3>&#128272; RBAC (Real Implementation)</h3>
+      <div class="table-wrap" style="margin-top:0.5rem;">
+        <table><thead><tr><th>Who</th><th>K8s Role</th><th>Scope</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Platform team</strong></td><td>cluster-admin</td><td>Cluster-wide</td></tr>
+          <tr><td><strong>App team A</strong></td><td>Custom Role</td><td>Namespace <code>team-a</code></td></tr>
+          <tr><td><strong>CI deployer</strong></td><td>Custom Role</td><td>Target namespace only</td></tr>
+          <tr><td><strong>Read-only</strong></td><td>Custom ClusterRole</td><td>get, list, watch</td></tr>
+        </tbody></table>
+      </div>
+      <p style="margin-top:0.5rem;"><strong>EKS:</strong> aws-auth maps IAM &#8594; K8s groups. <strong>GKE:</strong> GCP IAM roles. <strong>AKS:</strong> Entra groups.</p>
+    </div>
+    <div class="card">
+      <h3>&#128640; GitOps with ArgoCD</h3>
+      <ul>
+        <li>ArgoCD watches Git. On merge to <code>main</code>, detects change, syncs cluster.</li>
+        <li><strong>Argo Rollouts:</strong> Canary &mdash; 10% traffic, 5-min observe (error rate, p99), auto-promote or rollback.</li>
+        <li>App of Apps pattern for multiple services</li>
+        <li>Helm chart rendering + Kustomize overlays</li>
+        <li>No <code>kubectl</code> from laptops &mdash; everything through Git</li>
+      </ul>
+      <p style="margin-top:0.5rem;"><strong>ArgoCD vs Flux:</strong> ArgoCD has rich web UI + multi-cluster. Flux is lighter, CRD-native. Team chose ArgoCD for rollout visibility.</p>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ===== 7. SERVICE MESH (ISTIO) - NEW ===== -->
+<section id="service-mesh">
+<div class="container">
+  <div class="section-header">
+    <div class="icon" style="background:linear-gradient(135deg, #10b981, #06b6d4);">&#128279;</div>
+    <div><h2>Service Mesh &mdash; Istio</h2><p>mTLS, traffic routing, circuit breaking, multi-cluster communication</p></div>
+  </div>
+  <div class="grid-2">
+    <div class="card">
+      <h3>Istio Architecture</h3>
+      <ul>
+        <li><strong>Control plane (istiod):</strong> Pushes config to Envoy sidecars</li>
+        <li><strong>Data plane (Envoy):</strong> Sidecar injected into every pod, intercepts all traffic</li>
+        <li><strong>Istio Gateway:</strong> Mesh-aware ingress replacing/behind cloud LB</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Multi-Cluster (Cross-Cloud)</h3>
+      <ul>
+        <li>Each cluster runs istiod with shared root CA</li>
+        <li>East-west gateway exposes services between clusters</li>
+        <li>EKS pod calls GKE pod as <code>svc.ns.svc.cluster.local</code></li>
+        <li>Full mTLS, distributed traces propagated end-to-end</li>
+      </ul>
+    </div>
+  </div>
+  <div class="table-wrap" style="margin-top:1rem;">
+    <table><thead><tr><th>Feature</th><th>What It Does</th><th>Interview Phrasing</th></tr></thead>
+    <tbody>
+      <tr><td><strong>mTLS</strong></td><td>Pod-to-pod encrypted + mutual auth via SPIFFE certs</td><td>"Zero-trust east-west traffic without app changes"</td></tr>
+      <tr><td><strong>Traffic routing</strong></td><td>VirtualService + DestinationRule: 90/10 canary, header-match</td><td>"Canary with Istio: shift 5% &#8594; 25% &#8594; 100%"</td></tr>
+      <tr><td><strong>Retries</strong></td><td>Auto-retry on 5xx, configurable attempts/timeout</td><td>"Retry 503s, max 3 attempts, 25ms with jitter"</td></tr>
+      <tr><td><strong>Circuit breaking</strong></td><td>outlierDetection: eject unhealthy pods after N errors</td><td>"Eject after 3 failures in 10s; cooldown 30s"</td></tr>
+      <tr><td><strong>Observability</strong></td><td>Envoy emits L7 metrics, traces, access logs automatically</td><td>"Golden signals for free without instrumenting every service"</td></tr>
+    </tbody></table>
+  </div>
+</div>
+</section>
+
+<!-- ===== 8. API PLATFORM ===== -->
+<section id="api-platform">
+<div class="container">
+  <div class="section-header">
+    <div class="icon" style="background:var(--gradient-green);">&#128279;</div>
+    <div><h2>API Platform &mdash; Apigee (Your GCP Story)</h2><p>Proxies, shared flows, policies, products, OAuth2, JWT &mdash; production experience</p></div>
+  </div>
+  <div class="grid-2">
+    <div class="card">
+      <h3>Apigee Components</h3>
+      <ul>
+        <li><strong>API Proxy:</strong> Unit of deployment. Maps public URL to backend. PreFlow/PostFlow/conditional flows.</li>
+        <li><strong>Shared Flows:</strong> Reusable policy chains (security flow applied to all proxies via FlowCallout).</li>
+        <li><strong>API Products:</strong> Bundle proxies + quotas. Partners: 1K rpm. Internal: 10K rpm.</li>
+        <li><strong>Developer Portal:</strong> Self-service: sign up, get keys, browse OpenAPI docs.</li>
+        <li><strong>Analytics:</strong> Traffic, latency, error rates per proxy/product/developer.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Key Policies (Hands-On)</h3>
+      <div class="table-wrap" style="margin-top:0.5rem;">
+        <table><thead><tr><th>Policy</th><th>What It Does</th></tr></thead>
+        <tbody>
+          <tr><td><strong>OAuthV2</strong></td><td>Validate/generate access tokens (client_credentials, auth_code)</td></tr>
+          <tr><td><strong>VerifyJWT</strong></td><td>Validate JWT signature, issuer, audience, expiry</td></tr>
+          <tr><td><strong>SpikeArrest</strong></td><td>100/sec = ~1/10ms (smooth bursts, protect backend)</td></tr>
+          <tr><td><strong>Quota</strong></td><td>10K/day per app. 429 after limit. Resets on schedule.</td></tr>
+          <tr><td><strong>JSONThreatProtection</strong></td><td>Block oversized JSON: max depth, string length, elements</td></tr>
+          <tr><td><strong>AssignMessage</strong></td><td>Inject X-Correlation-ID, strip internal headers</td></tr>
+        </tbody></table>
+      </div>
+    </div>
+  </div>
+  <div style="margin-top:1rem;">
+    <div class="layer-label">Shared Flow Pattern (PreFlow)</div>
+    <div class="flow-horizontal">
+      <div class="flow-step" style="border-color:#8b5cf6;">Client</div><span class="flow-arrow">&#10132;</span>
+      <div class="flow-step" style="border-color:#3b82f6;">Apigee Proxy</div><span class="flow-arrow">&#10132;</span>
+      <div class="flow-step" style="border-color:#ef4444;">OAuthV2</div><span class="flow-arrow">&#10132;</span>
+      <div class="flow-step" style="border-color:#f59e0b;">VerifyJWT</div><span class="flow-arrow">&#10132;</span>
+      <div class="flow-step" style="border-color:#ec4899;">SpikeArrest</div><span class="flow-arrow">&#10132;</span>
+      <div class="flow-step" style="border-color:#8b5cf6;">Quota</div><span class="flow-arrow">&#10132;</span>
+      <div class="flow-step" style="border-color:#ef4444;">ThreatProtection</div><span class="flow-arrow">&#10132;</span>
+      <div class="flow-step" style="border-color:#10b981;">Backend GKE</div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ===== 9. STORAGE - NEW ===== -->
+<section id="storage">
+<div class="container">
+  <div class="section-header">
+    <div class="icon" style="background:var(--gradient-orange);">&#128230;</div>
+    <div><h2>Storage Layer</h2><p>Object, block, and file storage across clouds</p></div>
+  </div>
+  <div class="table-wrap">
+    <table><thead><tr><th>Type</th><th>AWS</th><th>GCP</th><th>Azure</th><th>K8s CSI</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Object</strong></td><td class="col-aws">S3 (Standard, IA, Glacier, Deep Archive)</td><td class="col-gcp">Cloud Storage (Standard, Nearline, Coldline, Archive)</td><td class="col-azure">Blob (Hot, Cool, Cold, Archive)</td><td>N/A (API access)</td></tr>
+      <tr><td><strong>Block</strong></td><td class="col-aws">EBS (gp3, io2, st1)</td><td class="col-gcp">Persistent Disk (pd-balanced, pd-ssd, pd-extreme)</td><td class="col-azure">Managed Disks (Premium SSD, Ultra)</td><td>EBS CSI / GCE PD CSI / Azure Disk CSI</td></tr>
+      <tr><td><strong>File (shared)</strong></td><td class="col-aws">EFS (NFSv4.1)</td><td class="col-gcp">Filestore (NFS)</td><td class="col-azure">Azure Files (SMB/NFS)</td><td>EFS CSI / Filestore CSI / Azure Files CSI</td></tr>
+    </tbody></table>
+  </div>
+  <p style="font-size:0.78rem; color:var(--text-secondary); margin-top:0.75rem;">All clouds support lifecycle rules (move to cheaper tiers after N days, expire), versioning, encryption (managed or CMEK), and access control via IAM + bucket/container policies.</p>
+</div>
+</section>
+
+<!-- ===== 10. DATABASES - NEW ===== -->
+<section id="databases">
+<div class="container">
+  <div class="section-header">
+    <div class="icon" style="background:linear-gradient(135deg, #f59e0b, #ef4444);">&#128451;</div>
+    <div><h2>Databases</h2><p>Relational, NoSQL, caching, and scaling patterns</p></div>
+  </div>
+  <div class="grid-3">
+    <div class="card">
+      <h3>Relational (OLTP)</h3>
+      <ul>
+        <li><strong>AWS:</strong> RDS, Aurora (5x throughput, 6-way replication), Aurora Global (&lt;1s cross-region)</li>
+        <li><strong>GCP:</strong> Cloud SQL, AlloyDB (PG + columnar), Spanner (globally consistent)</li>
+        <li><strong>Azure:</strong> Azure SQL, PG Flexible, Hyperscale (100TB+)</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>NoSQL</h3>
+      <ul>
+        <li><strong>AWS:</strong> DynamoDB (single-digit ms, global tables)</li>
+        <li><strong>GCP:</strong> Firestore (document, real-time), Bigtable (petabyte, HBase)</li>
+        <li><strong>Azure:</strong> Cosmos DB (multi-model, 5 consistency levels, global)</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Caching &amp; HA Patterns</h3>
+      <ul>
+        <li><strong>Redis:</strong> ElastiCache / Memorystore / Azure Cache</li>
+        <li><strong>Multi-AZ:</strong> Automated failover (minutes)</li>
+        <li><strong>Read replicas:</strong> Offload read traffic (15 in Aurora)</li>
+        <li><strong>Connection pooling:</strong> PgBouncer, RDS Proxy, AlloyDB Auth Proxy</li>
+      </ul>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ===== 11. MESSAGING & EVENTS - NEW ===== -->
+<section id="messaging">
+<div class="container">
+  <div class="section-header">
+    <div class="icon" style="background:linear-gradient(135deg, #06b6d4, #3b82f6);">&#9889;</div>
+    <div><h2>Messaging &amp; Event Streaming</h2><p>Event-driven architecture: queues, pub/sub, Kafka, idempotency</p></div>
+  </div>
+  <div class="table-wrap" style="margin-bottom:1.25rem;">
+    <table><thead><tr><th>Pattern</th><th>AWS</th><th>GCP</th><th>Azure</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Queues</strong></td><td class="col-aws">SQS (FIFO ordering, 14d retention, DLQ)</td><td class="col-gcp">Pub/Sub pull (ordering key, 31d, dead-letter topic)</td><td class="col-azure">Service Bus (sessions, 14d, DLQ)</td></tr>
+      <tr><td><strong>Pub/Sub</strong></td><td class="col-aws">SNS &#8594; Lambda, SQS, HTTP</td><td class="col-gcp">Pub/Sub push &#8594; Functions, Cloud Run</td><td class="col-azure">Event Grid &#8594; Functions, Service Bus, webhook</td></tr>
+      <tr><td><strong>Event router</strong></td><td class="col-aws">EventBridge (pattern-match rules, schema registry)</td><td class="col-gcp">Eventarc (audit logs, Pub/Sub &#8594; Cloud Run)</td><td class="col-azure">Event Grid (CloudEvents, subscriptions + filters)</td></tr>
+      <tr><td><strong>Kafka</strong></td><td class="col-aws">MSK (managed Apache Kafka)</td><td class="col-gcp">Managed Kafka / Pub/Sub</td><td class="col-azure">Event Hubs (Kafka API compatible)</td></tr>
+    </tbody></table>
+  </div>
+  <div class="grid-2">
+    <div class="card">
+      <h3>When Kafka vs Cloud-Native</h3>
+      <ul>
+        <li><strong>Kafka:</strong> Replay (reprocess from offset), strict ordering, Kafka Connect ecosystem, millions/sec throughput</li>
+        <li><strong>Cloud-native:</strong> Lower ops (no brokers), native integrations, good for fire-and-forget fan-out</li>
+        <li><em>"Start cloud-native. Graduate to Kafka when replay or ecosystem needs arise."</em></li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Idempotency Pattern</h3>
+      <ul>
+        <li>Every event has a unique ID (correlation ID)</li>
+        <li>Consumer checks dedup store (DynamoDB/Redis) before processing</li>
+        <li>ID exists &#8594; skip. New &#8594; process + record atomically.</li>
+        <li><em>Without this, you double-charge customers or duplicate inventory.</em></li>
+      </ul>
+    </div>
+  </div>
+  <div style="margin-top:1rem;">
+    <div class="layer-label">Universal Event-Driven Pattern</div>
+    <div class="flow-horizontal">
+      <div class="flow-step" style="border-color:#8b5cf6;">API commits to DB</div><span class="flow-arrow">&#10132;</span>
+      <div class="flow-step" style="border-color:#3b82f6;">Emits Event</div><span class="flow-arrow">&#10132;</span>
+      <div class="flow-step" style="border-color:#f59e0b;">Router (EB/Eventarc/EG)</div><span class="flow-arrow">&#10132;</span>
+      <div class="flow-step" style="border-color:#10b981;">Queue (SQS/PubSub/SB)</div><span class="flow-arrow">&#10132;</span>
+      <div class="flow-step" style="border-color:#06b6d4;">Consumer (Lambda/Run/Fn)</div><span class="flow-arrow">&#10132;</span>
+      <div class="flow-step" style="border-color:#ec4899;">DLQ (failures)</div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ===== 12. DATA PLATFORM ===== -->
+<section id="data-platform">
+<div class="container">
+  <div class="section-header">
+    <div class="icon" style="background:var(--gradient-orange);">&#128202;</div>
+    <div><h2>Data Engineering Pipelines</h2><p>Warehouses, lakes, ETL, streaming &mdash; anchored to GCP Cloud Composer</p></div>
+  </div>
+  <div class="table-wrap">
+    <table><thead><tr><th>Feature</th><th>AWS</th><th>GCP</th><th>Azure</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Warehouse</strong></td><td class="col-aws">Redshift (columnar, MPP)</td><td class="col-gcp">BigQuery (serverless, pay-per-query)</td><td class="col-azure">Synapse Analytics</td></tr>
+      <tr><td><strong>Data lake</strong></td><td class="col-aws">S3 + Glue Catalog (Iceberg/Hudi)</td><td class="col-gcp">GCS + BigQuery external</td><td class="col-azure">ADLS Gen2 + Fabric</td></tr>
+      <tr><td><strong>Query-in-place</strong></td><td class="col-aws">Athena (Presto/Trino)</td><td class="col-gcp">BigQuery</td><td class="col-azure">Synapse Serverless</td></tr>
+      <tr><td><strong>ETL</strong></td><td class="col-aws">Glue (Spark, serverless)</td><td class="col-gcp">Dataflow (Beam, stream+batch)</td><td class="col-azure">Data Factory</td></tr>
+      <tr><td><strong>Spark</strong></td><td class="col-aws">EMR</td><td class="col-gcp">Dataproc</td><td class="col-azure">Databricks</td></tr>
+      <tr><td><strong>Orchestration</strong></td><td class="col-aws">Step Functions, MWAA (Airflow)</td><td class="col-gcp">Cloud Composer (Airflow)</td><td class="col-azure">Data Factory, Databricks workflows</td></tr>
+    </tbody></table>
+  </div>
+  <div class="quote-block" style="margin-top:1rem;">
+    <strong>GCP Story:</strong> "We used Cloud Composer (Airflow) to orchestrate daily ETL: extract from Cloud SQL, transform with Dataflow (Apache Beam), load into BigQuery. Terraform provisioned the Composer environment, BigQuery datasets, and GCS staging buckets."
+  </div>
+</div>
+</section>
+
+<!-- ===== 13. MOBILE OBSERVABILITY ===== -->
+<section id="mobile-obs">
+<div class="container">
+  <div class="section-header">
+    <div class="icon" style="background:var(--gradient-orange);">&#128241;</div>
+    <div><h2>Mobile Observability &mdash; Firebase Crashlytics Migration</h2><p>Fabric &#8594; Firebase, IAM roles, crash-free session SLI</p></div>
+  </div>
+  <div class="grid-2">
+    <div>
+      <div class="migration-flow">
+        <div class="migration-box old">&#9888; Fabric Crashlytics<br><span style="font-size:0.7rem; font-weight:400;">(Deprecated)</span></div>
+        <div class="migration-box arrow-box">&#10132;</div>
+        <div class="migration-box new">&#9889; Firebase Crashlytics<br><span style="font-size:0.7rem; font-weight:400;">(Active)</span></div>
+      </div>
+      <div class="card" style="margin-top:1rem;">
+        <h3>Migration Steps</h3>
+        <ul>
+          <li>Updated mobile SDKs (Android + iOS) from Fabric to Firebase</li>
+          <li>Configured <code>google-services.json</code> / <code>GoogleService-Info.plist</code></li>
+          <li>Set up IAM roles (Viewer, Admin, Develop Admin)</li>
+          <li>Validated crash logs, stack traces, device metadata</li>
+          <li>Set <strong>crash-free session rate</strong> as primary mobile SLI</li>
+          <li>Configured alert: &lt; 99.5% crash-free &#8594; page mobile SRE</li>
+          <li>Updated CI/CD to upload symbols to Firebase</li>
+        </ul>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Firebase IAM Roles</h3>
+      <div class="table-wrap" style="margin-top:0.5rem;">
+        <table><thead><tr><th>Role</th><th>Who</th><th>Permissions</th></tr></thead>
+        <tbody>
+          <tr><td style="color:var(--accent-cyan); font-weight:700;">Firebase Viewer</td><td>QA, support</td><td>Read crash reports, analytics. Cannot modify.</td></tr>
+          <tr><td style="color:var(--accent-cyan); font-weight:700;">Firebase Admin</td><td>Mobile leads, SRE</td><td>Manage settings, integrations, alerts.</td></tr>
+          <tr><td style="color:var(--accent-cyan); font-weight:700;">Firebase Develop Admin</td><td>Mobile developers</td><td>Upload symbols, manage A/B tests.</td></tr>
+        </tbody></table>
+      </div>
+      <h3 style="margin-top:1rem;">App-Level Monitoring</h3>
+      <ul>
+        <li><strong>ANR rates</strong> (Application Not Responding &mdash; Android)</li>
+        <li><strong>Startup latency</strong> (cold/warm start)</li>
+        <li><strong>Network request failures</strong> (Firebase Performance)</li>
+        <li><strong>Custom traces</strong> (instrument user flows)</li>
+        <li><strong>BigQuery export</strong> for custom analytics</li>
+      </ul>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ===== 14. CI/CD & GITOPS - NEW ===== -->
+<section id="cicd">
+<div class="container">
+  <div class="section-header">
+    <div class="icon" style="background:linear-gradient(135deg, #10b981, #3b82f6);">&#128640;</div>
+    <div><h2>CI/CD &amp; GitOps</h2><p>GitLab CI pipelines, Docker security, ArgoCD canary &mdash; LeaderTools &amp; Power of 3</p></div>
+  </div>
+  <div class="grid-2">
+    <div class="card">
+      <h3>Full Pipeline Stages</h3>
+      <div class="code-block">
+<span class="keyword">1. LINT</span>
+   hadolint (Dockerfile), tflint, shellcheck, eslint
+<span class="keyword">2. TEST</span>
+   Unit tests, integration tests, contract tests
+<span class="keyword">3. SCAN</span>
+   tfsec / Checkov (IaC), Trivy (container CVEs), gitleaks (secrets)
+<span class="keyword">4. BUILD</span>
+   Docker multi-stage &#8594; push to ECR / Artifact Registry / ACR
+<span class="keyword">5. TERRAFORM</span> (if infra changed)
+   plan &#8594; manual approve (prod) &#8594; apply
+<span class="keyword">6. DEPLOY QAS</span>
+   helm upgrade --install in QAS namespace (auto on develop)
+<span class="keyword">7. DEPLOY PRD</span>
+   helm upgrade --install in PRD (manual gate on main)
+   OR ArgoCD sync (auto-detect from Git)
+<span class="keyword">8. CANARY</span> (Argo Rollouts)
+   10% traffic &#8594; 5 min observe &#8594; promote or rollback
+<span class="keyword">9. SMOKE TEST</span>
+   curl /health, API tests, validate golden signals
+      </div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:1rem;">
+      <div class="card">
+        <h3>Container Image Security</h3>
+        <ul>
+          <li><strong>Multi-stage build:</strong> Builder + slim runtime. Pin base by digest.</li>
+          <li><strong>Trivy:</strong> CVE scanning. Block deploy if critical found.</li>
+          <li><strong>Cosign:</strong> Sign images in CI.</li>
+          <li><strong>Kyverno / Gatekeeper:</strong> Reject unsigned images in production.</li>
+          <li><strong>SBOM:</strong> Syft generates, Grype scans vulnerabilities.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>ArgoCD GitOps Flow</h3>
+        <ul>
+          <li>Developer pushes &#8594; GitLab CI builds image, pushes to ECR</li>
+          <li>CI updates image tag in Helm values</li>
+          <li>ArgoCD detects Git change (webhook)</li>
+          <li>Compares desired (Git) vs live (cluster)</li>
+          <li>Syncs: applies new manifests</li>
+          <li>Argo Rollouts: canary traffic shift</li>
+          <li>Reports health in ArgoCD UI</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ===== 15. SECURITY ===== -->
+<section id="security">
+<div class="container">
+  <div class="section-header">
+    <div class="icon" style="background:linear-gradient(135deg, #ef4444, #f59e0b);">&#128737;</div>
+    <div><h2>Security Operations</h2><p>SIEM, SOAR, XDR, threat detection, incident automation, zero-trust</p></div>
+  </div>
+  <div class="compare-grid" style="margin-bottom:1.25rem;">
+    <div class="compare-card" style="border-left:3px solid var(--accent-orange);">
+      <h3 style="color:var(--accent-orange);">&#9889; SOAR &mdash; Automation of Response</h3>
+      <p class="highlight">When an alert fires, a playbook runs: enrich (IP reputation, VirusTotal) &#8594; contain (isolate instance) &#8594; collect (forensic snapshot) &#8594; notify (Jira + PagerDuty) &#8594; document (audit trail).</p>
+      <p style="font-size:0.78rem; color:var(--text-muted);">Tools: Palo Alto XSOAR, Splunk SOAR, Sentinel playbooks (Logic Apps), Chronicle SOAR</p>
+    </div>
+    <div class="compare-card" style="border-left:3px solid var(--accent-red);">
+      <h3 style="color:var(--accent-red);">&#128737; XDR &mdash; Cross-Domain Detection</h3>
+      <p class="highlight">Correlates endpoint + network + email + cloud + identity into unified timeline. Sees multi-stage attacks no single tool catches. AI-driven, automated containment.</p>
+      <p style="font-size:0.78rem; color:var(--text-muted);">Tools: CrowdStrike Falcon, Microsoft Defender XDR, Cortex XDR, SentinelOne</p>
+    </div>
+  </div>
+  <div class="grid-3">
+    <div class="card">
+      <h3>SIEM Platforms</h3>
+      <ul>
+        <li><strong>Splunk:</strong> SPL query language, enterprise standard</li>
+        <li><strong>Sentinel:</strong> Cloud-native Azure, KQL, Logic Apps</li>
+        <li><strong>Chronicle:</strong> Petabyte-scale GCP, YARA-L rules</li>
+        <li><strong>Elastic SIEM:</strong> Open source, ML anomaly detection</li>
+        <li>Ingest: CloudTrail, VPC Flow, K8s audit, firewall logs</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Incident Response Flow</h3>
+      <ul>
+        <li><strong>Detect:</strong> GuardDuty / Defender / SCC / XDR</li>
+        <li><strong>Triage:</strong> SIEM &mdash; real? What scope?</li>
+        <li><strong>Contain:</strong> SOAR playbook &mdash; isolate, snapshot, block</li>
+        <li><strong>Investigate:</strong> Timeline, root cause, blast radius</li>
+        <li><strong>Remediate:</strong> Patch, rotate creds, update policies</li>
+        <li><strong>Review:</strong> Blameless post-mortem, update playbooks</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Zero-Trust in K8s</h3>
+      <ul>
+        <li><strong>Network:</strong> NetworkPolicies deny all, allow explicitly (Calico/Cilium)</li>
+        <li><strong>Identity:</strong> Istio mTLS for pod-to-pod</li>
+        <li><strong>Admission:</strong> OPA/Kyverno &mdash; no privileged, approved registries, resource limits</li>
+        <li><strong>Secrets:</strong> External Secrets Operator + workload identity, no creds in env vars</li>
+      </ul>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ===== 16. OBSERVABILITY ===== -->
+<section id="observability">
+<div class="container">
+  <div class="section-header">
+    <div class="icon" style="background:var(--gradient-purple);">&#128065;</div>
+    <div><h2>Observability Stack</h2><p>Metrics, logs, traces &mdash; open-source and commercial. SLO burn-rate alerting.</p></div>
+  </div>
+  <div class="grid-3" style="margin-bottom:1.25rem;">
+    <div class="card glow-blue">
+      <h3 style="color:var(--accent-blue);">&#128200; Metrics</h3>
+      <ul>
+        <li><strong>Prometheus:</strong> Pull-based, PromQL, K8s native</li>
+        <li><strong>Datadog:</strong> SaaS, 750+ integrations</li>
+        <li><strong>Dynatrace:</strong> AI root cause (Davis AI)</li>
+        <li><strong>New Relic:</strong> Full-stack, NRQL</li>
+        <li>RED method: Rate, Errors, Duration</li>
+        <li>USE method: Utilization, Saturation, Errors</li>
+      </ul>
+    </div>
+    <div class="card glow-green">
+      <h3 style="color:var(--accent-green);">&#128203; Logs</h3>
+      <ul>
+        <li><strong>Splunk:</strong> SPL, enterprise SIEM</li>
+        <li><strong>Grafana Loki:</strong> Label-indexed, LogQL</li>
+        <li><strong>ELK / OpenSearch:</strong> Full-text, Kibana</li>
+        <li>Structured JSON with correlation IDs</li>
+        <li>Trace context propagation (W3C)</li>
+      </ul>
+    </div>
+    <div class="card glow-purple">
+      <h3 style="color:var(--accent-purple);">&#128279; Traces</h3>
+      <ul>
+        <li><strong>OpenTelemetry:</strong> Vendor-neutral SDK, OTLP</li>
+        <li><strong>Jaeger / Tempo:</strong> OSS trace backends</li>
+        <li><strong>X-Ray / Cloud Trace / App Insights</strong></li>
+        <li>Full path: ALB &#8594; order (50ms) &#8594; payment (120ms) &#8594; DB (30ms)</li>
+      </ul>
+    </div>
+  </div>
+  <div class="card" style="margin-bottom:1rem;">
+    <h3>&#127919; SLO Burn-Rate Alerting (Critical for SRE)</h3>
+    <div class="grid-2" style="margin-top:0.5rem;">
+      <div>
+        <ul>
+          <li><strong>SLI:</strong> success_requests / total_requests (or latency under threshold)</li>
+          <li><strong>SLO:</strong> 99.9% over 30-day rolling window</li>
+          <li><strong>Error budget:</strong> 0.1% = 43.2 minutes of downtime/month</li>
+        </ul>
+      </div>
+      <div>
+        <ul>
+          <li><strong>14x burn in 1 hour:</strong> PAGE immediately (exhaust in ~2h)</li>
+          <li><strong>6x burn in 6 hours:</strong> Ticket (slow bleed)</li>
+          <li><strong>1x burn in 3 days:</strong> Informational (normal)</li>
+        </ul>
+        <p style="margin-top:0.3rem;"><em>Replaces threshold alerts with business-aligned alerts.</em></p>
+      </div>
+    </div>
+  </div>
+  <div class="quote-block">
+    <strong>LeaderTools:</strong> "Prometheus scrapes golden signals for every service. Grafana dashboards: request rate, error rate, p50/p95/p99 latency, saturation. SLO dashboards track error budget burn rate &mdash; 14x burn in 1 hour &#8594; PagerDuty page. OTel SDKs propagate trace context: ALB through 4 microservices to the database."
+  </div>
+</div>
+</section>
+
+<!-- ===== 17. AI PLATFORM ===== -->
+<section id="ai-platform">
+<div class="container">
+  <div class="section-header">
+    <div class="icon" style="background:var(--gradient-purple);">&#129302;</div>
+    <div><h2>AI / RAG Platform Architecture</h2><p>LLMs, embeddings, vector DBs, RAG, MCP, agentic AI, GPU workloads</p></div>
+  </div>
+  <div class="grid-3" style="margin-bottom:1.25rem;">
+    <div class="card">
+      <h3><span class="tag tag-aws">AWS</span> Bedrock</h3>
+      <ul>
+        <li>Claude, Titan, Llama, Mistral, Cohere</li>
+        <li>Knowledge Bases (managed RAG)</li>
+        <li>Agents for multi-step orchestration</li>
+        <li>Guardrails (content, PII, grounding)</li>
+        <li>VPC endpoints (PrivateLink)</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3><span class="tag tag-gcp">GCP</span> Vertex AI</h3>
+      <ul>
+        <li>Gemini (multimodal), PaLM 2</li>
+        <li>Vertex AI Search (enterprise RAG)</li>
+        <li>Model Garden (open-source)</li>
+        <li>AutoML, Vertex Pipelines</li>
+        <li>Private Service Connect</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3><span class="tag tag-azure">AZURE</span> Azure OpenAI</h3>
+      <ul>
+        <li>GPT-4o, GPT-4 Turbo</li>
+        <li>Azure AI Search (hybrid vector+keyword)</li>
+        <li>"On Your Data" for grounded responses</li>
+        <li>Content Safety filters</li>
+        <li>Private Endpoint (VNet)</li>
+      </ul>
+    </div>
+  </div>
+  <div class="grid-2">
+    <div class="card">
+      <h3>&#128640; RAG Pipeline</h3>
+      <div class="code-block" style="margin-top:0.5rem;">
+<span class="keyword">1. INGEST</span>
+   Documents (PDFs, web pages, KB articles)
+      &#8595;
+   Chunk (500-1000 tokens with overlap)
+      &#8595;
+   Embed (Titan / Vertex / ada-002)
+      &#8595;
+   Store vectors (pgvector / OpenSearch / AI Search)
+
+<span class="keyword">2. QUERY TIME</span>
+   User question
+      &#8595;
+   Embed question &#8594; query vector
+      &#8595;
+   Vector DB &#8594; top-K similar chunks
+      &#8595;
+   Prompt = system + chunks + question
+      &#8595;
+   LLM generates grounded answer
+      </div>
+      <p style="margin-top:0.5rem;"><strong>Why RAG:</strong> Cheaper (no training), data stays fresh, model-agnostic, auditable.</p>
+    </div>
+    <div class="card">
+      <h3>&#129302; Agentic AI &amp; MCP</h3>
+      <div class="code-block" style="margin-top:0.5rem;">
+<span class="keyword">User:</span> "Find similar tickets and draft a response"
+      &#8595;
+<span class="keyword">Agent decides:</span> search ticket database
+      &#8595;
+<span class="keyword">Tool call:</span> query_tickets(topic="billing error")
+      &#8595;
+<span class="keyword">Agent decides:</span> check knowledge base
+      &#8595;
+<span class="keyword">Tool call:</span> search_kb(query="billing resolution")
+      &#8595;
+<span class="keyword">Agent synthesizes:</span> drafts response with context
+      </div>
+      <p style="margin-top:0.5rem;"><strong>MCP:</strong> Open protocol for AI-to-tool integration. Server exposes tools, client (LLM) discovers and calls them. Standardizes across models.</p>
+      <p><strong>Frameworks:</strong> LangGraph, CrewAI, AutoGen, Bedrock Agents, Vertex AI Agent Builder.</p>
+    </div>
+  </div>
+  <div class="card" style="margin-top:1rem;">
+    <h3>&#128187; GPU: When Managed API vs Self-Hosted</h3>
+    <div class="grid-2" style="margin-top:0.5rem;">
+      <div>
+        <p style="color:var(--accent-green); font-weight:700; margin-bottom:0.3rem;">Default: Managed APIs (Bedrock/Vertex/Azure OpenAI)</p>
+        <ul><li>Zero GPU ops, pay-per-token, autoscale</li><li>Enterprise security built in</li></ul>
+      </div>
+      <div>
+        <p style="color:var(--accent-orange); font-weight:700; margin-bottom:0.3rem;">GPU when:</p>
+        <ul>
+          <li>Running open-source models (Llama, Mistral)</li>
+          <li>Batch embedding millions of docs</li>
+          <li>Custom fine-tuned model</li>
+          <li>Latency needs co-located inference</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ===== 18. INTERVIEW ANSWERS (90s / 3min / 7min) - NEW ===== -->
+<section id="interview-answers">
+<div class="container">
+  <div class="section-header">
+    <div class="icon" style="background:linear-gradient(135deg, #06b6d4, #10b981);">&#127908;</div>
+    <div><h2>Interview Answers &mdash; 90s / 3min / 7min</h2><p>Scripted architecture explanations at three depth levels + honest framing</p></div>
+  </div>
+
+  <div class="card" style="margin-bottom:1.25rem; border-left:3px solid var(--accent-cyan);">
+    <h3 style="color:var(--accent-cyan);">90-Second Answer</h3>
+    <p>"I've spent the last several years building and operating multi-cloud platforms. My deepest hands-on is <strong>AWS</strong> &mdash; I led the <strong>ITOPS account migration</strong> (auditing 40+ accounts, defining OU structure, SCPs, tagging), built the <strong>LeaderTools</strong> EKS platform (Karpenter autoscaling, ALB ingress, ArgoCD GitOps, Argo Rollouts canary), and run <strong>Power of 3</strong> in production with Helm, HPA, cert-manager, and PDB reliability.</p>
+    <p>On <strong>GCP</strong>, I have direct production experience: Apigee API proxies with OAuth2, JWT, SpikeArrest policies in shared flows; GKE clusters via Terraform; Firebase Crashlytics migration with IAM; Cloud Composer ETL into BigQuery.</p>
+    <p>For <strong>Azure</strong>, I understand the architecture deeply &mdash; management groups, Azure Policy, hub-and-spoke with Azure Firewall, AKS with Workload Identity, CAF landing zone. The concepts are identical. My Terraform modules are structured as foundation/platform/workload layers with OIDC CI identity &mdash; no long-lived keys in any cloud."</p>
+  </div>
+
+  <div class="card" style="margin-bottom:1.25rem; border-left:3px solid var(--accent-green);">
+    <h3 style="color:var(--accent-green);">3-Minute Explanation (Layer by Layer)</h3>
+    <p><strong>Governance:</strong> Org hierarchy first. AWS: Organizations &#8594; OUs &#8594; SCPs. GCP: folders &#8594; projects &#8594; org policies. Azure: MGs &#8594; subscriptions &#8594; Azure Policy. In ITOPS, designed this for 40+ accounts.</p>
+    <p><strong>Terraform:</strong> Foundation (VPC, IAM), platform (EKS/GKE/AKS, DB), workloads (Helm, ArgoCD). State in S3/GCS/Azure Storage with locking. OIDC CI &mdash; no stored keys. tfsec+Checkov on every MR.</p>
+    <p><strong>Networking:</strong> Hub-spoke. AWS: VPC public/private/isolated. GCP: secondary ranges for GKE, Cloud NAT, PSC. Azure: hub VNet + Firewall + Private Endpoints.</p>
+    <p><strong>Compute:</strong> EKS + Karpenter (35% savings). ArgoCD for GitOps. Argo Rollouts for canary. GKE with Workload Identity. Serverless for events.</p>
+    <p><strong>API:</strong> Apigee shared flows: OAuth2 &#8594; JWT &#8594; SpikeArrest &#8594; Quota &#8594; ThreatProtection. Products for partner vs internal tiers.</p>
+    <p><strong>Data:</strong> Event-driven: commit &#8594; emit event &#8594; fan-out &#8594; queue &#8594; consumers. ETL: Composer &#8594; Dataflow &#8594; BigQuery.</p>
+    <p><strong>Security:</strong> IRSA/WI/WID everywhere. WAF at edge. GuardDuty/SCC/Defender. SOAR playbooks automate response.</p>
+    <p><strong>Observability:</strong> Prometheus, Grafana, OTel. SLO dashboards with burn-rate alerting. 14x burn in 1h &#8594; page.</p>
+  </div>
+
+  <div class="card" style="margin-bottom:1.25rem; border-left:3px solid var(--accent-purple);">
+    <h3 style="color:var(--accent-purple);">Honest Framing</h3>
+    <p>"My production depth is <strong>AWS</strong>. On GCP, I have direct production experience with Apigee, GKE, Firebase, Composer. For Azure, I've studied the patterns deeply and can map every AWS pattern to its Azure equivalent. What makes me effective across clouds isn't memorizing service names &mdash; it's understanding the <strong>pattern, the trade-offs, and the operational concerns</strong>."</p>
+    <h3 style="color:var(--accent-purple); margin-top:0.75rem;">What Interviewers Evaluate</h3>
+    <ul>
+      <li><strong>Patterns:</strong> "event bus" before "EventBridge"</li>
+      <li><strong>Production experience:</strong> Incident stories, SLO reasoning, debugging</li>
+      <li><strong>Security:</strong> Zero-trust, workload identity, least privilege</li>
+      <li><strong>Communication:</strong> Clear top-down in under 5 minutes</li>
+      <li><strong>Trade-offs:</strong> "Start with Pub/Sub, migrate to Kafka if replay needed"</li>
+      <li><strong>Honesty:</strong> "I haven't operated Azure in production, but I've designed for it"</li>
+    </ul>
+  </div>
+
+  <div class="card" style="border-left:3px solid var(--accent-red);">
+    <h3 style="color:var(--accent-red);">Common Mistakes to Avoid</h3>
+    <div class="grid-2" style="margin-top:0.5rem;">
+      <ul>
+        <li>Saying "I know all three clouds equally" &mdash; nobody believes it</li>
+        <li>Memorizing names without patterns &mdash; say "managed event bus" first</li>
+        <li>Skipping governance &mdash; jumping to K8s signals no enterprise experience</li>
+        <li>Long-lived credentials &mdash; always say OIDC / workload identity</li>
+        <li>No state locking for Terraform &mdash; signals solo work</li>
+      </ul>
+      <ul>
+        <li>Over-engineering &mdash; Kafka when Pub/Sub suffices</li>
+        <li>Ignoring cost &mdash; mention Karpenter, Spot, lifecycle policies</li>
+        <li>No observability story &mdash; "how do you know it's broken at 2 AM?"</li>
+        <li>Treating AI as magic &mdash; know RAG vs fine-tuning, when GPU makes sense</li>
+        <li>Generic answers &mdash; anchor every answer to a real project</li>
+      </ul>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ===== 19. 30 Q&A CHEAT SHEET ===== -->
+<section id="cheat-sheet">
+<div class="container">
+  <div class="section-header">
+    <div class="icon" style="background:linear-gradient(135deg, #f59e0b, #ef4444);">&#127891;</div>
+    <div><h2>30 Interview Q&amp;As</h2><p>Quick-reference answers anchored to real projects</p></div>
+  </div>
+  <div class="cheat-grid">
+    <div class="cheat-card" style="border-left-color:#a78bfa;"><h4>Q1: Enterprise landing zone design?</h4><p>Org &#8594; OUs &#8594; Accounts &#8594; SCPs. Log archive centralizes CloudTrail. Audit runs Security Hub. Account Factory vends standardized accounts. In ITOPS, designed for 40+ accounts. Azure: MGs &#8594; subs &#8594; Azure Policy &#8594; CAF.</p></div>
+    <div class="cheat-card" style="border-left-color:#a78bfa;"><h4>Q2: SCP vs IAM policy?</h4><p>IAM = what you CAN do (additive). SCP = maximum allowed (ceiling). SCP denying <code>s3:DeleteBucket</code> wins even if IAM grants <code>s3:*</code>. GCP: org policies. Azure: Azure Policy + deny.</p></div>
+    <div class="cheat-card" style="border-left-color:#a78bfa;"><h4>Q3: Multi-account cost?</h4><p>Payer account. Cost Allocation Tags enforced via Tag Policies. Cost Explorer by tag. In ITOPS, found and decommissioned idle resources.</p></div>
+    <div class="cheat-card" style="border-left-color:var(--accent-purple);"><h4>Q4: Terraform multi-env structure?</h4><p>Foundation (VPC, IAM), platform (EKS, RDS), workload (Helm). <code>environments/prd/variables.tfvars</code>. Backend: separate state keys. Multi-cloud: same interface, different providers.</p></div>
+    <div class="cheat-card" style="border-left-color:var(--accent-purple);"><h4>Q5: Prevent state corruption?</h4><p>Remote state + locking (S3+DynamoDB / GCS / blob lease). Only CI applies. Encrypted at rest. Access restricted to deployer role.</p></div>
+    <div class="cheat-card" style="border-left-color:var(--accent-purple);"><h4>Q6: Drift detection?</h4><p>Nightly <code>terraform plan</code>. Diff = console change. Alert Slack. Import or revert. Fix: SCP deny console access to prod.</p></div>
+    <div class="cheat-card" style="border-left-color:var(--accent-blue);"><h4>Q7: Hub-and-spoke Azure?</h4><p>Hub VNet: Firewall + VPN + ExpressRoute. Spoke VNets peered. UDRs &#8594; firewall. PaaS via Private Endpoints. CAF pattern.</p></div>
+    <div class="cheat-card" style="border-left-color:var(--accent-blue);"><h4>Q8: Secure K8s networking?</h4><p>Private API server. Private subnets + NAT. LB in public. SGs restrict: LB &#8594; nodes, nodes &#8594; DB. NetworkPolicies (Calico/Cilium) for namespace isolation.</p></div>
+    <div class="cheat-card" style="border-left-color:var(--accent-cyan);"><h4>Q9: Karpenter vs CA?</h4><p>CA scales ASGs (3-5 min, fixed types). Karpenter: evaluates pods, EC2 Fleet API, cheapest instance, ~60s, consolidation. 35% savings in LeaderTools.</p></div>
+    <div class="cheat-card" style="border-left-color:var(--accent-cyan);"><h4>Q10: Enterprise RBAC?</h4><p>External groups &#8594; K8s groups via cloud auth. Platform: cluster-admin. Teams: namespace-scoped. CI: deployer only. Audit: <code>kubectl auth can-i</code>.</p></div>
+    <div class="cheat-card" style="border-left-color:var(--accent-cyan);"><h4>Q11: GitOps workflow?</h4><p>ArgoCD watches Git. CI builds &#8594; ECR &#8594; updates tag. ArgoCD syncs. Argo Rollouts: 10% canary, 5-min observe, auto-promote/rollback. No kubectl from laptops.</p></div>
+    <div class="cheat-card" style="border-left-color:var(--accent-cyan);"><h4>Q12: Istio mTLS?</h4><p>istiod issues SPIFFE certs to Envoy sidecars. Every call: client presents cert, server validates. Zero-trust east-west. No app code changes.</p></div>
+    <div class="cheat-card" style="border-left-color:var(--accent-red);"><h4>Q13: What is IRSA?</h4><p>Maps K8s ServiceAccount &#8594; IAM role. Pod gets projected token, STS validates. Pod A: DynamoDB only. Pod B: S3 only. Least privilege. GKE: WI. AKS: WID.</p></div>
+    <div class="cheat-card" style="border-left-color:var(--accent-red);"><h4>Q14: SOAR vs XDR?</h4><p>SOAR automates: alert &#8594; enrich &#8594; isolate &#8594; ticket &#8594; page. XDR detects across domains: endpoint+cloud+email = coordinated attack. Complementary.</p></div>
+    <div class="cheat-card" style="border-left-color:var(--accent-red);"><h4>Q15: SIEM?</h4><p>Splunk/Sentinel/Chronicle. Ingest cloud audit+firewall+app+endpoint logs. Normalize. Correlate. Threat hunt. Compliance. AWS: Security Lake. Azure: Sentinel. GCP: Chronicle.</p></div>
+    <div class="cheat-card" style="border-left-color:var(--accent-red);"><h4>Q16: Zero-trust K8s?</h4><p>NetworkPolicies deny-all. Istio mTLS. OPA/Kyverno (no privileged, approved registries). External Secrets Operator + workload identity.</p></div>
+    <div class="cheat-card" style="border-left-color:var(--accent-orange);"><h4>Q17: Kafka vs cloud-native?</h4><p>Kafka: replay, ordering, ecosystem, extreme throughput. Cloud-native: lower ops, native integrations. Start cloud-native, graduate to Kafka for replay.</p></div>
+    <div class="cheat-card" style="border-left-color:var(--accent-orange);"><h4>Q18: Idempotent processing?</h4><p>Event ID + dedup store (DynamoDB/Redis). Exists &#8594; skip. New &#8594; process + record atomically. At-least-once = duplicates possible.</p></div>
+    <div class="cheat-card" style="border-left-color:var(--accent-orange);"><h4>Q19: ETL design?</h4><p>Extract OLTP &#8594; stage in object storage &#8594; transform (Glue/Dataflow) &#8594; warehouse. Orchestrate with Airflow. GCP: Composer &#8594; Dataflow &#8594; BigQuery.</p></div>
+    <div class="cheat-card" style="border-left-color:var(--accent-green);"><h4>Q20: Apigee architecture?</h4><p>Proxies + shared flows (OAuth2 &#8594; JWT &#8594; SpikeArrest &#8594; Quota &#8594; ThreatProtection in PreFlow). Products bundle with quotas. Partners: 1K, internal: 10K. Owned SLA.</p></div>
+    <div class="cheat-card" style="border-left-color:var(--accent-green);"><h4>Q21: SpikeArrest vs Quota?</h4><p>SpikeArrest: smooth real-time (100/s = ~1/10ms). Quota: counter (10K/day, 429 after). SpikeArrest = infrastructure protection. Quota = business limits.</p></div>
+    <div class="cheat-card" style="border-left-color:var(--accent-pink);"><h4>Q22: SLO alerting?</h4><p>SLI: success/total. SLO: 99.9%/30d. Budget: 43.2 min. Burn: 14x/1h &#8594; page, 6x/6h &#8594; ticket. Business-aligned, not threshold-based.</p></div>
+    <div class="cheat-card" style="border-left-color:var(--accent-pink);"><h4>Q23: Distributed tracing?</h4><p>OTel SDK in each service. Trace ID generated at entry. Spans with timing. Collector &#8594; Jaeger/Tempo. Full path visualization.</p></div>
+    <div class="cheat-card" style="border-left-color:var(--accent-pink);"><h4>Q24: OTel vs vendor agents?</h4><p>Vendor-neutral. One SDK, export to any backend. Switch Datadog &#8594; Dynatrace without re-instrumenting. Industry standard.</p></div>
+    <div class="cheat-card" style="border-left-color:#a78bfa;"><h4>Q25: RAG pipeline?</h4><p>Ingest &#8594; chunk (500-1000 tokens) &#8594; embed &#8594; pgvector. Query: embed question &#8594; top-K &#8594; inject chunks &#8594; LLM answers. No fine-tuning, data fresh, model-agnostic.</p></div>
+    <div class="cheat-card" style="border-left-color:#a78bfa;"><h4>Q26: GPU vs managed API?</h4><p>Default managed. GPU when: open-source model, batch embedding millions, custom fine-tuned, latency-critical co-located inference.</p></div>
+    <div class="cheat-card" style="border-left-color:#a78bfa;"><h4>Q27: MCP?</h4><p>Anthropic's protocol. Server exposes tools (query_db, search_jira). Client (LLM) discovers and calls. Standardizes tool use across models.</p></div>
+    <div class="cheat-card" style="border-left-color:var(--accent-cyan);"><h4>Q28: Architecture review?</h4><p>Ask: what problem, who calls it, what data, what if down 5min vs 1h, sync or async? Draw data flow, mark trust boundaries, challenge sync assumptions.</p></div>
+    <div class="cheat-card" style="border-left-color:var(--accent-cyan);"><h4>Q29: Cost optimization?</h4><p>Karpenter (bin-pack, Spot). RI/CUD/Savings Plans. Right-sizing (Recommender). Lifecycle policies. Tagging + Cost Explorer by team. ITOPS: decommissioned idle resources.</p></div>
+    <div class="cheat-card" style="border-left-color:var(--accent-cyan);"><h4>Q30: Secure CI/CD?</h4><p>OIDC (no stored secrets). Trivy (CVE scan, block critical). Cosign (sign images). Kyverno (reject unsigned). Least-privilege deployer role. Branch protection.</p></div>
+  </div>
+</div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="container">
+    <p><strong>Multi-Cloud Master Architecture</strong> &mdash; Complete Command Center Dashboard</p>
+    <p>Real projects: ITOPS Migration, LeaderTools/RankTracker, Power of 3, GCP Apigee/Firebase/GKE</p>
+    <p style="margin-top:0.3rem;">AWS (deep) &bull; GCP (production) &bull; Azure (fluent) &bull; Kubernetes &bull; Terraform &bull; AI/ML &bull; Security &bull; Observability</p>
+  </div>
+</footer>
+
+<script>
+document.querySelectorAll('nav a[href^="#"]').forEach(a => {
+  a.addEventListener('click', function(e) {
+    e.preventDefault();
+    const t = document.querySelector(this.getAttribute('href'));
+    if (t) window.scrollTo({ top: t.getBoundingClientRect().top + window.pageYOffset - 65, behavior: 'smooth' });
+  });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,1100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Multi-Cloud Architecture | Kowshik's Command Center</title>
+<meta name="description" content="Enterprise multi-cloud architecture reference for AWS, GCP, Azure - visual diagrams, real project scenarios, interview prep">
+<meta property="og:title" content="Multi-Cloud Architecture Command Center">
+<meta property="og:description" content="Visual architecture diagrams across AWS, GCP, Azure anchored to real projects">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<!-- ======== NAV ======== -->
+<nav class="topnav">
+  <div class="brand">KOWSHIK'S CLOUD COMMAND CENTER</div>
+  <div class="links">
+    <a href="#big-picture">Big Picture</a>
+    <a href="#projects">Projects</a>
+    <a href="#governance">Governance</a>
+    <a href="#terraform">Terraform</a>
+    <a href="#networking">Networking</a>
+    <a href="#compute">Compute</a>
+    <a href="#k8s">Kubernetes</a>
+    <a href="#mesh">Mesh</a>
+    <a href="#api">API</a>
+    <a href="#data">Data</a>
+    <a href="#events">Events</a>
+    <a href="#security">Security</a>
+    <a href="#observe">Observe</a>
+    <a href="#ai">AI/RAG</a>
+    <a href="#scenarios">Scenarios</a>
+    <a href="#interviews">Interviews</a>
+  </div>
+</nav>
+
+<!-- ======== HERO ======== -->
+<header class="hero">
+  <h1>Multi-Cloud Architecture</h1>
+  <p class="sub">Visual architecture diagrams anchored to real projects. Every concept has a diagram, a real-world scenario, and a cross-cloud comparison. Built for Staff/Principal-level interviews.</p>
+  <div class="pills">
+    <span class="pill pill-aws">AWS (Deep Hands-On)</span>
+    <span class="pill pill-gcp">GCP (Production)</span>
+    <span class="pill pill-az">Azure (Architectural Fluency)</span>
+    <span class="pill pill-k8s">Kubernetes</span>
+    <span class="pill pill-tf">Terraform</span>
+    <span class="pill pill-ai">AI / RAG / MCP</span>
+  </div>
+</header>
+
+<!-- ================================================================
+     SECTION 1: THE BIG PICTURE - FULL ARCHITECTURE TOPOLOGY DIAGRAM
+     ================================================================ -->
+<section id="big-picture">
+<div class="wrap">
+  <div class="sec-hdr">
+    <div class="ico" style="background:linear-gradient(135deg,var(--blue),var(--cyan))">&#9741;</div>
+    <div><h2>The Big Picture &mdash; End-to-End Architecture</h2><p>How a request flows from user to data and back, across all four projects</p></div>
+  </div>
+
+  <!-- MASTER TOPOLOGY DIAGRAM -->
+  <div class="diagram" style="padding:2rem 1.5rem">
+
+    <!-- Row 0: Clients -->
+    <div class="d-row" style="margin-bottom:.3rem">
+      <div class="d-node n-purple"><div class="d-icon">&#128101;</div><div class="d-label">Users</div><div class="d-sub">Web / Mobile / SDK / Partners</div></div>
+    </div>
+    <div class="d-arrow-down">&#8595;</div>
+
+    <!-- Row 1: Edge -->
+    <div class="d-row" style="margin-bottom:.3rem">
+      <div class="d-node n-aws" style="position:relative"><div class="d-icon">&#127760;</div><div class="d-label">CDN + WAF</div><div class="d-sub">CloudFront + AWS WAF + Shield</div><span class="proj-badge pb-lt">LT</span></div>
+      <div class="d-arrow-right">&#8594;</div>
+      <div class="d-node n-gcp"><div class="d-icon">&#128737;</div><div class="d-label">Cloud Armor</div><div class="d-sub">DDoS + WAF rules</div><span class="proj-badge pb-gcp">GCP</span></div>
+      <div class="d-arrow-right">&#8594;</div>
+      <div class="d-node n-az"><div class="d-icon">&#128274;</div><div class="d-label">Front Door + WAF</div><div class="d-sub">Global edge + DDoS</div></div>
+    </div>
+    <div class="d-arrow-down">&#8595;</div>
+
+    <!-- Row 2: API Layer -->
+    <div class="d-row" style="margin-bottom:.3rem">
+      <div class="d-node n-aws" style="position:relative"><div class="d-icon">&#128279;</div><div class="d-label">ALB + API GW</div><div class="d-sub">L7 routing, TLS termination</div><span class="proj-badge pb-lt">LT</span></div>
+      <div class="d-arrow-right">&#8594;</div>
+      <div class="d-node n-gcp" style="position:relative"><div class="d-icon">&#128279;</div><div class="d-label">Apigee</div><div class="d-sub">OAuth2, JWT, SpikeArrest, Quota</div><span class="proj-badge pb-gcp">GCP</span></div>
+      <div class="d-arrow-right">&#8594;</div>
+      <div class="d-node n-az"><div class="d-icon">&#128279;</div><div class="d-label">APIM</div><div class="d-sub">Policies, OAuth, rate limiting</div></div>
+    </div>
+    <div class="d-arrow-down">&#8595;</div>
+
+    <!-- Row 3: Compute / K8s -->
+    <div class="d-bracket" style="max-width:900px;margin:0 auto">
+      <span class="d-bracket-label">Kubernetes Clusters</span>
+      <div class="d-row">
+        <div class="d-node n-aws" style="position:relative"><div class="d-icon">&#9881;</div><div class="d-label">EKS + Karpenter</div><div class="d-sub">IRSA, ALB Controller, Argo Rollouts</div><span class="proj-badge pb-lt">LT</span></div>
+        <div class="d-node n-gcp" style="position:relative"><div class="d-icon">&#9881;</div><div class="d-label">GKE</div><div class="d-sub">Workload Identity, Autopilot</div><span class="proj-badge pb-gcp">GCP</span></div>
+        <div class="d-node n-az"><div class="d-icon">&#9881;</div><div class="d-label">AKS</div><div class="d-sub">Entra ID, KEDA, Managed Identity</div></div>
+      </div>
+      <div class="d-arrow-down">&#8595;</div>
+      <div class="d-row">
+        <div class="d-bracket" style="border-color:rgba(59,130,246,.3)">
+          <span class="d-bracket-label" style="color:var(--blue)">Microservices (Helm + ArgoCD)</span>
+          <div class="d-row" style="gap:.5rem">
+            <div class="d-node" style="min-width:80px"><div class="d-label">Order API</div></div>
+            <div class="d-node" style="min-width:80px"><div class="d-label">Payment</div></div>
+            <div class="d-node" style="min-width:80px"><div class="d-label">Inventory</div></div>
+            <div class="d-node" style="min-width:80px"><div class="d-label">Analytics</div></div>
+            <div class="d-node n-pink" style="min-width:80px"><div class="d-label">AI Agent</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="d-arrow-down">&#8595;</div>
+
+    <!-- Row 4: Data Layer -->
+    <div class="d-row" style="margin-bottom:.3rem">
+      <div class="d-node n-aws" style="position:relative"><div class="d-icon">&#128451;</div><div class="d-label">RDS + Aurora</div><div class="d-sub">Multi-AZ, read replicas</div><span class="proj-badge pb-lt">LT</span></div>
+      <div class="d-node n-aws" style="position:relative"><div class="d-icon">&#9889;</div><div class="d-label">DynamoDB</div><div class="d-sub">Global tables, single-digit ms</div><span class="proj-badge pb-p3">P3</span></div>
+      <div class="d-node n-aws"><div class="d-icon">&#128200;</div><div class="d-label">ElastiCache</div><div class="d-sub">Redis sessions/cache</div></div>
+      <div class="d-node n-gcp" style="position:relative"><div class="d-icon">&#128451;</div><div class="d-label">BigQuery</div><div class="d-sub">Analytics warehouse</div><span class="proj-badge pb-gcp">GCP</span></div>
+    </div>
+    <div class="d-arrow-down">&#8595;</div>
+
+    <!-- Row 5: Event Bus -->
+    <div class="d-row">
+      <div class="d-node n-orange"><div class="d-icon">&#9889;</div><div class="d-label">Event Backbone</div><div class="d-sub">EventBridge / Pub/Sub / Event Grid</div></div>
+      <div class="d-arrow-right">&#8594;</div>
+      <div class="d-node n-cyan"><div class="d-icon">&#128229;</div><div class="d-label">Queue + DLQ</div><div class="d-sub">SQS / Pub/Sub / Service Bus</div></div>
+      <div class="d-arrow-right">&#8594;</div>
+      <div class="d-node n-green"><div class="d-icon">&#9889;</div><div class="d-label">Consumers</div><div class="d-sub">Lambda / Cloud Run / Functions</div></div>
+    </div>
+
+    <!-- Cross-cutting sidebar text -->
+    <div style="margin-top:1.2rem;padding:.7rem;background:rgba(59,130,246,.04);border-radius:8px;display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap">
+      <span style="font-size:.68rem;padding:.2rem .6rem;background:rgba(139,92,246,.1);border:1px solid rgba(139,92,246,.3);border-radius:5px;color:var(--purple);font-weight:600">Terraform IaC</span>
+      <span style="font-size:.68rem;padding:.2rem .6rem;background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.3);border-radius:5px;color:var(--green);font-weight:600">GitLab CI / ArgoCD</span>
+      <span style="font-size:.68rem;padding:.2rem .6rem;background:rgba(236,72,153,.1);border:1px solid rgba(236,72,153,.3);border-radius:5px;color:var(--pink);font-weight:600">Prometheus + Grafana + OTel</span>
+      <span style="font-size:.68rem;padding:.2rem .6rem;background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.3);border-radius:5px;color:var(--red);font-weight:600">IAM / IRSA / WAF / GuardDuty</span>
+      <span style="font-size:.68rem;padding:.2rem .6rem;background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.3);border-radius:5px;color:var(--orange);font-weight:600">Cost: Karpenter + Spot</span>
+    </div>
+
+    <div style="margin-top:.75rem;text-align:center">
+      <span style="font-size:.6rem;color:var(--text-3)">Legend: </span>
+      <span class="proj-badge pb-itops" style="position:static;margin-right:.3rem">ITOPS</span>
+      <span class="proj-badge pb-lt" style="position:static;margin-right:.3rem">LeaderTools</span>
+      <span class="proj-badge pb-p3" style="position:static;margin-right:.3rem">Power of 3</span>
+      <span class="proj-badge pb-gcp" style="position:static">GCP Platform</span>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ================================================================
+     SECTION 2: REAL PROJECTS - INDIVIDUAL ARCHITECTURE DIAGRAMS
+     ================================================================ -->
+<section id="projects">
+<div class="wrap">
+  <div class="sec-hdr">
+    <div class="ico" style="background:linear-gradient(135deg,var(--purple),var(--pink))">&#128187;</div>
+    <div><h2>Real Project Architectures</h2><p>Each project with its own visual topology diagram and technical story</p></div>
+  </div>
+
+  <!-- LeaderTools -->
+  <div class="diagram" style="margin-bottom:1.5rem">
+    <div style="display:flex;align-items:center;gap:.5rem;margin-bottom:1rem">
+      <span class="proj-badge pb-lt" style="position:static;font-size:.65rem">LeaderTools / RankTracker</span>
+      <span style="font-size:.72rem;color:var(--text-2)">EKS + Karpenter + ArgoCD + Argo Rollouts | ~35% EC2 cost reduction</span>
+    </div>
+    <div class="d-col">
+      <div class="d-row">
+        <div class="d-node n-purple"><div class="d-label">GitLab CI</div><div class="d-sub">.gitlab-ci.yml</div></div>
+        <div class="d-arrow-right">&#8594;</div>
+        <div class="d-node n-aws"><div class="d-label">ECR</div><div class="d-sub">Docker images</div></div>
+        <div class="d-arrow-right">&#8594;</div>
+        <div class="d-node n-green"><div class="d-label">ArgoCD</div><div class="d-sub">GitOps sync</div></div>
+      </div>
+      <div class="d-arrow-down">&#8595;</div>
+      <div class="d-row">
+        <div class="d-node n-aws"><div class="d-label">Route 53</div></div>
+        <div class="d-arrow-right">&#8594;</div>
+        <div class="d-node n-aws"><div class="d-label">ALB</div><div class="d-sub">Public subnets, ACM TLS</div></div>
+        <div class="d-arrow-right">&#8594;</div>
+        <div class="d-bracket" style="border-color:rgba(6,182,212,.3)">
+          <span class="d-bracket-label" style="color:var(--cyan)">EKS Cluster (Private Subnets)</span>
+          <div class="d-row" style="gap:.5rem">
+            <div class="d-node n-cyan"><div class="d-label">RankTracker</div><div class="d-sub">Argo Rollouts canary<br>10% &#8594; observe &#8594; promote</div></div>
+            <div class="d-node"><div class="d-label">Karpenter</div><div class="d-sub">m5/m6i/c6i<br>Spot preferred<br>Consolidation</div></div>
+            <div class="d-node"><div class="d-label">Metrics Server</div><div class="d-sub">HPA</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="d-arrow-down">&#8595;</div>
+      <div class="d-row">
+        <div class="d-node n-aws"><div class="d-label">RDS PostgreSQL</div><div class="d-sub">Isolated subnets<br>Multi-AZ, SG: 5432 from nodes</div></div>
+        <div class="d-node n-aws"><div class="d-label">ElastiCache Redis</div><div class="d-sub">Sessions / cache</div></div>
+        <div class="d-node n-aws"><div class="d-label">S3</div><div class="d-sub">Assets, lifecycle policies</div></div>
+      </div>
+    </div>
+    <div class="quote" style="margin-top:1rem">
+      <strong>Terraform files:</strong> <code>eks.tf</code>, <code>eks-karpenter.tf</code>, <code>eks-argocd.tf</code>, <code>eks-argo-rollouts.tf</code>, <code>eks-alb-ingress.tf</code>, <code>eks-metrics-server.tf</code>. Environments: <code>prd/</code>, <code>prf/</code>, <code>qas/</code> each with <code>backend.hcl</code> + <code>variables.tfvars</code>.
+    </div>
+  </div>
+
+  <!-- ITOPS -->
+  <div class="diagram" style="margin-bottom:1.5rem">
+    <div style="display:flex;align-items:center;gap:.5rem;margin-bottom:1rem">
+      <span class="proj-badge pb-itops" style="position:static;font-size:.65rem">ITOPS Account Migration</span>
+      <span style="font-size:.72rem;color:var(--text-2)">40+ AWS accounts | OU structure | SCPs | Account Factory</span>
+    </div>
+    <div class="d-col">
+      <div class="d-row">
+        <div class="d-node n-purple"><div class="d-icon">&#127963;</div><div class="d-label">Management Account</div><div class="d-sub">Billing payer, org-level SCPs, CloudTrail org trail</div></div>
+      </div>
+      <div class="d-arrow-down">&#8595;</div>
+      <div class="d-row">
+        <div class="d-node n-green"><div class="d-label">Production OU</div><div class="d-sub">SCPs: deny non-approved regions,<br>deny root, require tags</div></div>
+        <div class="d-node n-cyan"><div class="d-label">Non-Production OU</div><div class="d-sub">Relaxed SCPs, dev/test</div></div>
+        <div class="d-node n-orange"><div class="d-label">Shared Services OU</div><div class="d-sub">Log archive, audit, networking</div></div>
+        <div class="d-node"><div class="d-label">Sandbox OU</div><div class="d-sub">Experimentation, auto-cleanup</div></div>
+      </div>
+      <div class="d-arrow-down">&#8595;</div>
+      <div class="d-row">
+        <div class="d-node n-red"><div class="d-label">Log Archive Account</div><div class="d-sub">CloudTrail + Config logs<br>Nobody deletes</div></div>
+        <div class="d-node n-red"><div class="d-label">Audit Account</div><div class="d-sub">Security Hub aggregation<br>GuardDuty delegated admin</div></div>
+        <div class="d-node n-aws"><div class="d-label">Account Factory (AFT)</div><div class="d-sub">Terraform vends new accounts<br>VPC + IAM + Config baseline</div></div>
+      </div>
+    </div>
+    <div class="quote" style="margin-top:1rem">
+      <strong>Story:</strong> "Audited 40+ AWS accounts. Many had grown organically &mdash; no OU structure, inconsistent tagging. Designed target state: 4 OUs with SCPs blocking non-compliant regions and root usage. Tag Policies enforced <code>cost-center</code>, <code>team</code>, <code>environment</code>. Found $X/month waste: orphaned EBS, idle NAT gateways, unattached EIPs. Deletion plans with approval gates."
+    </div>
+  </div>
+
+  <!-- GCP Platform -->
+  <div class="diagram" style="margin-bottom:1.5rem">
+    <div style="display:flex;align-items:center;gap:.5rem;margin-bottom:1rem">
+      <span class="proj-badge pb-gcp" style="position:static;font-size:.65rem">GCP Platform</span>
+      <span style="font-size:.72rem;color:var(--text-2)">Apigee + GKE + Firebase + Cloud Composer &#8594; BigQuery</span>
+    </div>
+    <div class="d-col">
+      <div class="d-row">
+        <div class="d-node n-purple"><div class="d-label">Mobile Apps</div><div class="d-sub">iOS + Android</div></div>
+        <div class="d-arrow-right">&#8594;</div>
+        <div class="d-node n-gcp"><div class="d-label">Apigee</div><div class="d-sub">Shared Flow: OAuth2 &#8594; JWT<br>&#8594; SpikeArrest &#8594; Quota<br>&#8594; ThreatProtection</div></div>
+        <div class="d-arrow-right">&#8594;</div>
+        <div class="d-node n-gcp"><div class="d-label">GKE</div><div class="d-sub">Workload Identity<br>Private Service Connect</div></div>
+      </div>
+      <div class="d-arrow-down">&#8595;</div>
+      <div class="d-row">
+        <div class="d-node n-gcp"><div class="d-label">Cloud SQL</div><div class="d-sub">Private IP</div></div>
+        <div class="d-node n-gcp"><div class="d-label">Memorystore</div><div class="d-sub">Redis cache</div></div>
+        <div class="d-node n-gcp"><div class="d-label">Secret Manager</div></div>
+        <div class="d-node n-gcp"><div class="d-label">Firebase Crashlytics</div><div class="d-sub">Migrated from Fabric<br>Crash-free SLI</div></div>
+      </div>
+      <div class="d-arrow-down">&#8595;</div>
+      <div class="d-row">
+        <div class="d-node n-gcp"><div class="d-label">Cloud Composer</div><div class="d-sub">Airflow orchestration</div></div>
+        <div class="d-arrow-right">&#8594;</div>
+        <div class="d-node n-gcp"><div class="d-label">Dataflow</div><div class="d-sub">Apache Beam ETL</div></div>
+        <div class="d-arrow-right">&#8594;</div>
+        <div class="d-node n-gcp"><div class="d-label">BigQuery</div><div class="d-sub">Analytics warehouse</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Power of 3 -->
+  <div class="diagram">
+    <div style="display:flex;align-items:center;gap:.5rem;margin-bottom:1rem">
+      <span class="proj-badge pb-p3" style="position:static;font-size:.65rem">Power of 3</span>
+      <span style="font-size:.72rem;color:var(--text-2)">Event-driven | Helm + HPA (3&#8594;20) + PDB | cert-manager TLS</span>
+    </div>
+    <div class="d-col">
+      <div class="d-row">
+        <div class="d-node n-aws"><div class="d-label">WAF + ALB</div><div class="d-sub">OWASP rules</div></div>
+        <div class="d-arrow-right">&#8594;</div>
+        <div class="d-bracket" style="border-color:rgba(16,185,129,.3)">
+          <span class="d-bracket-label" style="color:var(--green)">EKS (Helm Release)</span>
+          <div class="d-row" style="gap:.5rem">
+            <div class="d-node n-green"><div class="d-label">App Pods</div><div class="d-sub">HPA 3&#8594;20 CPU<br>PDB min 2<br>cert-manager TLS</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="d-arrow-down">&#8595;</div>
+      <div class="d-row">
+        <div class="d-node n-aws"><div class="d-label">SNS</div></div>
+        <div class="d-arrow-right">&#8594;</div>
+        <div class="d-node n-aws"><div class="d-label">SQS + DLQ</div><div class="d-sub">Max 3 retries</div></div>
+        <div class="d-arrow-right">&#8594;</div>
+        <div class="d-node n-aws"><div class="d-label">Consumer Pods</div></div>
+      </div>
+      <div class="d-arrow-down">&#8595;</div>
+      <div class="d-row">
+        <div class="d-node n-aws"><div class="d-label">DynamoDB</div></div>
+        <div class="d-node n-aws"><div class="d-label">S3</div><div class="d-sub">Lifecycle policies</div></div>
+        <div class="d-node n-aws"><div class="d-label">Secrets Manager</div></div>
+        <div class="d-node n-aws"><div class="d-label">CloudWatch</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ================================================================
+     SECTION 3: GOVERNANCE - CROSS-CLOUD COMPARISON DIAGRAM
+     ================================================================ -->
+<section id="governance">
+<div class="wrap">
+  <div class="sec-hdr">
+    <div class="ico" style="background:linear-gradient(135deg,var(--purple),#6d28d9)">&#127963;</div>
+    <div><h2>Cloud Governance &amp; Landing Zones</h2><p>Organizational hierarchy compared visually across three clouds</p></div>
+  </div>
+
+  <!-- Visual comparison: Org trees side by side -->
+  <div class="diagram" style="margin-bottom:1.25rem">
+    <div class="lbl">Organization Hierarchy &mdash; Same Concept, Three Names</div>
+    <div class="g3" style="margin-top:.75rem">
+      <!-- AWS -->
+      <div class="d-col" style="align-items:center">
+        <div style="font-size:.72rem;font-weight:700;color:var(--aws);margin-bottom:.5rem">&#9679; AWS</div>
+        <div class="d-node n-aws" style="min-width:160px"><div class="d-label">Organizations</div></div>
+        <div class="d-arrow-down">&#8595;</div>
+        <div class="d-node n-aws" style="min-width:160px"><div class="d-label">OUs</div><div class="d-sub">Prod / Non-Prod / Shared / Sandbox</div></div>
+        <div class="d-arrow-down">&#8595;</div>
+        <div class="d-node n-aws" style="min-width:160px"><div class="d-label">Accounts</div><div class="d-sub">Hard billing + IAM boundary</div></div>
+        <div class="d-arrow-down">&#8595;</div>
+        <div class="d-node n-aws" style="min-width:160px"><div class="d-label">Resources</div></div>
+      </div>
+      <!-- GCP -->
+      <div class="d-col" style="align-items:center">
+        <div style="font-size:.72rem;font-weight:700;color:var(--gcp);margin-bottom:.5rem">&#9679; GCP</div>
+        <div class="d-node n-gcp" style="min-width:160px"><div class="d-label">Organization</div></div>
+        <div class="d-arrow-down">&#8595;</div>
+        <div class="d-node n-gcp" style="min-width:160px"><div class="d-label">Folders</div><div class="d-sub">Nested (mobile / data / API)</div></div>
+        <div class="d-arrow-down">&#8595;</div>
+        <div class="d-node n-gcp" style="min-width:160px"><div class="d-label">Projects</div><div class="d-sub">Billing boundary (lighter)</div></div>
+        <div class="d-arrow-down">&#8595;</div>
+        <div class="d-node n-gcp" style="min-width:160px"><div class="d-label">Resources</div></div>
+      </div>
+      <!-- Azure -->
+      <div class="d-col" style="align-items:center">
+        <div style="font-size:.72rem;font-weight:700;color:var(--az);margin-bottom:.5rem">&#9679; Azure</div>
+        <div class="d-node n-az" style="min-width:160px"><div class="d-label">Entra ID Tenant</div></div>
+        <div class="d-arrow-down">&#8595;</div>
+        <div class="d-node n-az" style="min-width:160px"><div class="d-label">Management Groups</div><div class="d-sub">Nested up to 6 levels</div></div>
+        <div class="d-arrow-down">&#8595;</div>
+        <div class="d-node n-az" style="min-width:160px"><div class="d-label">Subscriptions</div><div class="d-sub">Billing boundary</div></div>
+        <div class="d-arrow-down">&#8595;</div>
+        <div class="d-node n-az" style="min-width:160px"><div class="d-label">Resource Groups</div></div>
+        <div class="d-arrow-down">&#8595;</div>
+        <div class="d-node n-az" style="min-width:160px"><div class="d-label">Resources</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Guardrails comparison table -->
+  <div class="tw">
+    <table>
+      <thead><tr><th>Concern</th><th class="c-aws">AWS</th><th class="c-gcp">GCP</th><th class="c-az">Azure</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Preventive guardrails</strong></td><td class="c-aws">SCPs on OU/account</td><td class="c-gcp">Org policies + IAM Deny</td><td class="c-az">Azure Policy + deny assignments</td></tr>
+        <tr><td><strong>Landing zone</strong></td><td class="c-aws">Control Tower + AFT</td><td class="c-gcp">CFT / Terraform blueprints</td><td class="c-az">Azure Landing Zone (CAF)</td></tr>
+        <tr><td><strong>Audit logs</strong></td><td class="c-aws">CloudTrail org trail &#8594; S3</td><td class="c-gcp">Cloud Audit Logs &#8594; BigQuery sink</td><td class="c-az">Activity Log &#8594; Log Analytics</td></tr>
+        <tr><td><strong>Security posture</strong></td><td class="c-aws">Security Hub</td><td class="c-gcp">Security Command Center</td><td class="c-az">Defender for Cloud</td></tr>
+        <tr><td><strong>Human SSO</strong></td><td class="c-aws">IAM Identity Center + Okta</td><td class="c-gcp">Cloud Identity + groups</td><td class="c-az">Entra ID + PIM + Conditional Access</td></tr>
+        <tr><td><strong>CI identity</strong></td><td class="c-aws">OIDC &#8594; STS AssumeRole</td><td class="c-gcp">OIDC &#8594; WIF &#8594; SA</td><td class="c-az">OIDC &#8594; Entra federated cred</td></tr>
+        <tr><td><strong>Network hub</strong></td><td class="c-aws">Shared VPC / Transit GW</td><td class="c-gcp">Shared VPC host project</td><td class="c-az">Hub-spoke + vWAN</td></tr>
+        <tr><td><strong>Tag enforcement</strong></td><td class="c-aws">Tag Policies</td><td class="c-gcp">Labels + org policy</td><td class="c-az">Azure Policy tag enforcement</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <details style="margin-top:1rem">
+    <summary>Deep Dive: SCP Examples &amp; Account Vending Flow</summary>
+    <div class="detail-body">
+      <p style="font-size:.78rem;color:var(--text-2);margin-bottom:.5rem"><strong>SCP examples:</strong></p>
+      <ul style="list-style:none;padding:0">
+        <li style="font-size:.76rem;color:var(--text-2);padding:.15rem 0">&#8226; Deny all regions except us-east-1 and us-west-2</li>
+        <li style="font-size:.76rem;color:var(--text-2);padding:.15rem 0">&#8226; Deny disabling CloudTrail</li>
+        <li style="font-size:.76rem;color:var(--text-2);padding:.15rem 0">&#8226; Deny creating IAM users with console passwords (force SSO)</li>
+        <li style="font-size:.76rem;color:var(--text-2);padding:.15rem 0">&#8226; Deny launching non-approved instance types</li>
+        <li style="font-size:.76rem;color:var(--text-2);padding:.15rem 0">&#8226; Deny root user usage except break-glass</li>
+      </ul>
+      <p style="font-size:.78rem;color:var(--text-2);margin-top:.75rem"><strong>Account Factory for Terraform (AFT) flow:</strong></p>
+      <div class="flow-h" style="margin-top:.3rem">
+        <div class="fs" style="border-color:var(--purple)">Developer requests account</div><span class="fa">&#10132;</span>
+        <div class="fs" style="border-color:var(--orange)">Approval workflow</div><span class="fa">&#10132;</span>
+        <div class="fs" style="border-color:var(--blue)">AFT pipeline triggered</div><span class="fa">&#10132;</span>
+        <div class="fs" style="border-color:var(--cyan)">Terraform creates account in OU</div><span class="fa">&#10132;</span>
+        <div class="fs" style="border-color:var(--green)">Baseline: VPC + IAM + Config + Tags</div><span class="fa">&#10132;</span>
+        <div class="fs" style="border-color:var(--green)">Account ready</div>
+      </div>
+    </div>
+  </details>
+</div>
+</section>
+
+<!-- ================================================================
+     SECTION 4: TERRAFORM
+     ================================================================ -->
+<section id="terraform">
+<div class="wrap">
+  <div class="sec-hdr">
+    <div class="ico" style="background:linear-gradient(135deg,var(--purple),#6d28d9)">&#9874;</div>
+    <div><h2>Terraform Infrastructure as Code</h2><p>Module structure, state, CI/CD, scanning &mdash; with visual pipeline</p></div>
+  </div>
+
+  <!-- Visual Pipeline Diagram -->
+  <div class="diagram" style="margin-bottom:1.25rem">
+    <div class="lbl">Terraform CI/CD Pipeline (Your Real Flow)</div>
+    <div class="d-col" style="margin-top:.75rem">
+      <div class="d-row">
+        <div class="d-node n-purple"><div class="d-label">Developer writes .tf</div></div>
+        <div class="d-arrow-right">&#8594;</div>
+        <div class="d-node n-purple"><div class="d-label">git push &#8594; MR</div></div>
+      </div>
+      <div class="d-arrow-down">&#8595;</div>
+      <div class="d-bracket" style="border-color:rgba(239,68,68,.3);max-width:700px">
+        <span class="d-bracket-label" style="color:var(--red)">CI Pipeline (GitLab CI)</span>
+        <div class="d-row" style="gap:.5rem">
+          <div class="d-node"><div class="d-label">fmt + validate</div></div>
+          <div class="d-arrow-right">&#8594;</div>
+          <div class="d-node n-red"><div class="d-label">tfsec + Checkov</div><div class="d-sub">Security scan</div></div>
+          <div class="d-arrow-right">&#8594;</div>
+          <div class="d-node n-orange"><div class="d-label">Infracost</div><div class="d-sub">$$ estimate</div></div>
+          <div class="d-arrow-right">&#8594;</div>
+          <div class="d-node n-cyan"><div class="d-label">terraform plan</div><div class="d-sub">Saved as artifact</div></div>
+        </div>
+      </div>
+      <div class="d-arrow-down">&#8595;</div>
+      <div class="d-node n-green"><div class="d-icon">&#9989;</div><div class="d-label">Manual Approval (Prod)</div></div>
+      <div class="d-arrow-down">&#8595;</div>
+      <div class="d-row">
+        <div class="d-node n-green"><div class="d-label">terraform apply</div></div>
+        <div class="d-arrow-right">&#8594;</div>
+        <div class="d-node n-cyan"><div class="d-label">Smoke Test</div><div class="d-sub">curl health, kubectl get nodes</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="g2">
+    <div class="card">
+      <h3>&#128193; Module Structure</h3>
+      <div class="code">
+<span class="fn">terraform/</span>
+<span class="fn">&#9500; modules/</span>
+<span class="fn">&#9474; &#9500; vpc/</span>          <span class="cm"># AWS VPC / GCP network / Azure VNet</span>
+<span class="fn">&#9474; &#9500; eks/</span>          <span class="cm"># EKS + node groups + IRSA</span>
+<span class="fn">&#9474; &#9500; gke/</span>          <span class="cm"># GKE + Workload Identity</span>
+<span class="fn">&#9474; &#9500; aks/</span>          <span class="cm"># AKS + managed identity</span>
+<span class="fn">&#9474; &#9500; rds/</span>          <span class="cm"># RDS / Aurora</span>
+<span class="fn">&#9474; &#9492; helm-release/</span> <span class="cm"># Wrapper for helm_release</span>
+<span class="fn">&#9500; foundation/</span>       <span class="cm"># Org, IAM, KMS</span>
+<span class="fn">&#9500; platform/</span>         <span class="cm"># Network, DB, queues</span>
+<span class="fn">&#9500; workloads/</span>        <span class="cm"># ArgoCD, ALB ingress, Karpenter</span>
+<span class="fn">&#9500; environments/</span>
+<span class="fn">&#9474; &#9500; prd/</span>  backend.hcl + variables.tfvars
+<span class="fn">&#9474; &#9500; qas/</span>
+<span class="fn">&#9474; &#9492; prf/</span>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:1rem">
+      <div class="card">
+        <h3>Remote State &amp; Locking</h3>
+        <div class="tw"><table><thead><tr><th>Cloud</th><th>Backend</th><th>Lock</th></tr></thead>
+        <tbody>
+          <tr><td><strong>AWS</strong></td><td>S3 (versioned, encrypted)</td><td>DynamoDB</td></tr>
+          <tr><td><strong>GCP</strong></td><td>GCS (versioned)</td><td>Built-in</td></tr>
+          <tr><td><strong>Azure</strong></td><td>Storage Account blob</td><td>Blob lease</td></tr>
+        </tbody></table></div>
+      </div>
+      <div class="card">
+        <h3>CI Identity (OIDC &mdash; No Stored Keys)</h3>
+        <div class="tw"><table><thead><tr><th>CI &#8594; Cloud</th><th>How</th></tr></thead>
+        <tbody>
+          <tr><td>GitLab &#8594; AWS</td><td>JWT &#8594; STS AssumeRoleWithWebIdentity</td></tr>
+          <tr><td>GitLab &#8594; GCP</td><td>WIF pool trusts GitLab issuer</td></tr>
+          <tr><td>GitHub &#8594; Azure</td><td>Entra federated credential</td></tr>
+        </tbody></table></div>
+      </div>
+      <div class="card">
+        <h3>Scanning &amp; Drift</h3>
+        <ul>
+          <li><strong>tfsec:</strong> Open SGs, unencrypted S3, no Multi-AZ</li>
+          <li><strong>Checkov:</strong> CIS benchmarks, K8s manifests, Dockerfiles</li>
+          <li><strong>Drift:</strong> Nightly plan; diff = console change &#8594; Slack alert</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ================================================================
+     SECTION 5: NETWORKING - VPC TOPOLOGY DIAGRAMS
+     ================================================================ -->
+<section id="networking">
+<div class="wrap">
+  <div class="sec-hdr">
+    <div class="ico" style="background:var(--blue)">&#127760;</div>
+    <div><h2>Networking Architecture</h2><p>Visual VPC topologies with security groups, subnets, and connectivity patterns</p></div>
+  </div>
+
+  <!-- AWS VPC Topology (LeaderTools) -->
+  <div class="diagram" style="margin-bottom:1.25rem">
+    <div class="lbl">AWS VPC Topology &mdash; LeaderTools (3 AZs)</div>
+    <div class="d-col" style="margin-top:.75rem">
+      <div class="d-node n-aws" style="min-width:250px"><div class="d-label">Internet Gateway</div></div>
+      <div class="d-arrow-down">&#8595;</div>
+      <div class="d-bracket" style="border-color:rgba(255,153,0,.3);width:100%;max-width:800px">
+        <span class="d-bracket-label" style="color:var(--aws)">VPC 10.0.0.0/16</span>
+        <div class="g3" style="gap:.5rem;width:100%">
+          <!-- AZ-a -->
+          <div class="d-col" style="gap:.3rem">
+            <div style="font-size:.62rem;font-weight:700;color:var(--text-3);text-align:center">AZ-a</div>
+            <div class="d-node n-green" style="width:100%"><div class="d-label">Public Subnet</div><div class="d-sub">ALB lives here<br>SG: 443 from 0.0.0.0/0</div></div>
+            <div class="d-arrow-down" style="font-size:.7rem">&#8595;</div>
+            <div class="d-node n-cyan" style="width:100%"><div class="d-label">Private Subnet</div><div class="d-sub">EKS nodes<br>SG: from ALB SG only<br>Route: NAT GW</div></div>
+            <div class="d-arrow-down" style="font-size:.7rem">&#8595;</div>
+            <div class="d-node n-red" style="width:100%"><div class="d-label">Isolated Subnet</div><div class="d-sub">RDS PostgreSQL<br>SG: 5432 from node SG<br>No internet route</div></div>
+          </div>
+          <!-- AZ-b -->
+          <div class="d-col" style="gap:.3rem">
+            <div style="font-size:.62rem;font-weight:700;color:var(--text-3);text-align:center">AZ-b</div>
+            <div class="d-node n-green" style="width:100%"><div class="d-label">Public</div><div class="d-sub">ALB (HA)</div></div>
+            <div class="d-arrow-down" style="font-size:.7rem">&#8595;</div>
+            <div class="d-node n-cyan" style="width:100%"><div class="d-label">Private</div><div class="d-sub">EKS nodes</div></div>
+            <div class="d-arrow-down" style="font-size:.7rem">&#8595;</div>
+            <div class="d-node n-red" style="width:100%"><div class="d-label">Isolated</div><div class="d-sub">RDS standby</div></div>
+          </div>
+          <!-- AZ-c -->
+          <div class="d-col" style="gap:.3rem">
+            <div style="font-size:.62rem;font-weight:700;color:var(--text-3);text-align:center">AZ-c</div>
+            <div class="d-node n-green" style="width:100%"><div class="d-label">Public</div><div class="d-sub">ALB (HA)</div></div>
+            <div class="d-arrow-down" style="font-size:.7rem">&#8595;</div>
+            <div class="d-node n-cyan" style="width:100%"><div class="d-label">Private</div><div class="d-sub">EKS nodes</div></div>
+            <div class="d-arrow-down" style="font-size:.7rem">&#8595;</div>
+            <div class="d-node n-red" style="width:100%"><div class="d-label">Isolated</div><div class="d-sub">RDS (opt.)</div></div>
+          </div>
+        </div>
+        <div style="margin-top:.5rem;text-align:center">
+          <span style="font-size:.62rem;padding:.2rem .5rem;background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.3);border-radius:4px;color:var(--orange);font-weight:600">NAT Gateway in each AZ for outbound</span>
+          <span style="font-size:.62rem;padding:.2rem .5rem;background:rgba(139,92,246,.1);border:1px solid rgba(139,92,246,.3);border-radius:4px;color:var(--purple);font-weight:600;margin-left:.3rem">VPC Endpoints: ECR, S3, STS</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Azure Hub-Spoke -->
+  <div class="diagram" style="margin-bottom:1.25rem">
+    <div class="lbl">Azure Hub-and-Spoke (Landing Zone / CAF Pattern)</div>
+    <div class="d-col" style="margin-top:.75rem">
+      <div class="d-row">
+        <div class="d-node n-az"><div class="d-label">On-Premises</div></div>
+        <div class="d-arrow-right">&#8594;</div>
+        <div class="d-node n-az"><div class="d-label">ExpressRoute / VPN</div></div>
+        <div class="d-arrow-right">&#8594;</div>
+        <div class="d-bracket" style="border-color:rgba(0,120,212,.4)">
+          <span class="d-bracket-label" style="color:var(--az)">Hub VNet (Connectivity Sub)</span>
+          <div class="d-row" style="gap:.4rem">
+            <div class="d-node n-red"><div class="d-label">Azure Firewall</div><div class="d-sub">All egress via UDRs</div></div>
+            <div class="d-node n-az"><div class="d-label">VPN Gateway</div></div>
+            <div class="d-node n-az"><div class="d-label">Bastion</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="d-arrow-down">&#8595; VNet Peering</div>
+      <div class="d-row">
+        <div class="d-bracket" style="border-color:rgba(16,185,129,.3)">
+          <span class="d-bracket-label" style="color:var(--green)">Spoke: Production Sub</span>
+          <div class="d-node n-az"><div class="d-label">AKS + App Gateway</div><div class="d-sub">Private Endpoints for SQL, KV</div></div>
+        </div>
+        <div class="d-bracket" style="border-color:rgba(6,182,212,.3)">
+          <span class="d-bracket-label" style="color:var(--cyan)">Spoke: Non-Prod Sub</span>
+          <div class="d-node n-az"><div class="d-label">AKS (dev/test)</div></div>
+        </div>
+        <div class="d-bracket" style="border-color:rgba(245,158,11,.3)">
+          <span class="d-bracket-label" style="color:var(--orange)">Management Sub</span>
+          <div class="d-node n-az"><div class="d-label">Log Analytics</div><div class="d-sub">Azure Monitor</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DNS/Hybrid comparison -->
+  <div class="tw">
+    <table><thead><tr><th>Component</th><th class="c-aws">AWS</th><th class="c-gcp">GCP</th><th class="c-az">Azure</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Public DNS</strong></td><td>Route 53</td><td>Cloud DNS</td><td>Azure DNS</td></tr>
+      <tr><td><strong>Private DNS</strong></td><td>R53 private hosted zones</td><td>Cloud DNS private zones</td><td>Azure Private DNS zones</td></tr>
+      <tr><td><strong>Dedicated link</strong></td><td>Direct Connect (1/10G)</td><td>Cloud Interconnect</td><td>ExpressRoute (50M-10G)</td></tr>
+      <tr><td><strong>VPN</strong></td><td>Site-to-Site VPN (IPsec)</td><td>Cloud VPN (IPsec)</td><td>VPN Gateway (IPsec)</td></tr>
+      <tr><td><strong>Private PaaS</strong></td><td>PrivateLink / VPC Endpoints</td><td>Private Service Connect</td><td>Private Endpoints</td></tr>
+    </tbody></table>
+  </div>
+</div>
+</section>
+
+<!-- Remaining sections follow the same pattern - I'll add placeholders with the key visual diagrams -->
+
+<!-- ===== COMPUTE / K8S ===== -->
+<section id="compute">
+<div class="wrap">
+  <div class="sec-hdr">
+    <div class="ico" style="background:linear-gradient(135deg,var(--cyan),var(--blue))">&#9881;</div>
+    <div><h2>Compute &amp; Container Platforms</h2><p>EKS / GKE / AKS, Karpenter, serverless &mdash; with visual autoscaling comparison</p></div>
+  </div>
+  <div class="tw" style="margin-bottom:1.25rem">
+    <table><thead><tr><th>Type</th><th class="c-aws">AWS</th><th class="c-gcp">GCP</th><th class="c-az">Azure</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Managed K8s</strong></td><td class="c-aws">EKS</td><td class="c-gcp">GKE</td><td class="c-az">AKS</td></tr>
+      <tr><td><strong>Serverless containers</strong></td><td class="c-aws">Fargate</td><td class="c-gcp">Cloud Run</td><td class="c-az">Container Apps</td></tr>
+      <tr><td><strong>Functions</strong></td><td class="c-aws">Lambda</td><td class="c-gcp">Cloud Functions</td><td class="c-az">Azure Functions</td></tr>
+      <tr><td><strong>VMs</strong></td><td class="c-aws">EC2</td><td class="c-gcp">Compute Engine</td><td class="c-az">Virtual Machines</td></tr>
+      <tr><td><strong>Node autoscaling</strong></td><td class="c-aws">Karpenter (~60s, EC2 Fleet)</td><td class="c-gcp">Autopilot / NAP</td><td class="c-az">Karpenter (preview) / KEDA</td></tr>
+      <tr><td><strong>Pod autoscaling</strong></td><td class="c-aws">HPA / VPA / KEDA</td><td class="c-gcp">HPA / VPA / KEDA</td><td class="c-az">HPA / VPA / KEDA (native)</td></tr>
+      <tr><td><strong>Pod &#8594; Cloud IAM</strong></td><td class="c-aws">IRSA</td><td class="c-gcp">Workload Identity</td><td class="c-az">Workload ID</td></tr>
+      <tr><td><strong>Registry</strong></td><td class="c-aws">ECR</td><td class="c-gcp">Artifact Registry</td><td class="c-az">ACR</td></tr>
+    </tbody></table>
+  </div>
+
+  <!-- Karpenter Visual -->
+  <div class="diagram">
+    <div class="lbl">How Karpenter Works (Your LeaderTools Experience)</div>
+    <div class="d-col" style="margin-top:.75rem">
+      <div class="d-node n-red"><div class="d-label">Pending Pods</div><div class="d-sub">Unschedulable - no capacity</div></div>
+      <div class="d-arrow-down">&#8595; Karpenter watches</div>
+      <div class="d-node n-cyan"><div class="d-label">Evaluate Requirements</div><div class="d-sub">CPU, memory, GPU, affinity, topology</div></div>
+      <div class="d-arrow-down">&#8595;</div>
+      <div class="d-node n-aws"><div class="d-label">EC2 Fleet API</div><div class="d-sub">Picks cheapest from: m5, m6i, c6i, r6i<br>Spot preferred, On-Demand fallback</div></div>
+      <div class="d-arrow-down">&#8595; ~60 seconds</div>
+      <div class="d-node n-green"><div class="d-label">Node Ready + Pods Scheduled</div></div>
+      <div class="d-arrow-down">&#8595; Later...</div>
+      <div class="d-node n-orange"><div class="d-label">Consolidation</div><div class="d-sub">Underutilized? Drain + terminate.<br>Bin-pack pods onto fewer nodes.<br>Result: ~35% EC2 savings</div></div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ===== K8S PLATFORM ===== -->
+<section id="k8s">
+<div class="wrap">
+  <div class="sec-hdr">
+    <div class="ico" style="background:linear-gradient(135deg,var(--blue),var(--cyan))">&#9784;</div>
+    <div><h2>Kubernetes Platform Engineering</h2><p>RBAC, Helm, ingress, ArgoCD canary, storage classes</p></div>
+  </div>
+
+  <!-- ArgoCD Canary Visual -->
+  <div class="diagram" style="margin-bottom:1.25rem">
+    <div class="lbl">ArgoCD + Argo Rollouts Canary Deployment (LeaderTools)</div>
+    <div class="d-col" style="margin-top:.75rem">
+      <div class="d-row">
+        <div class="d-node n-purple"><div class="d-label">Developer merges to main</div></div>
+        <div class="d-arrow-right">&#8594;</div>
+        <div class="d-node n-aws"><div class="d-label">GitLab CI builds image</div><div class="d-sub">Push to ECR, update tag</div></div>
+      </div>
+      <div class="d-arrow-down">&#8595;</div>
+      <div class="d-node n-green"><div class="d-label">ArgoCD detects Git change</div><div class="d-sub">Webhook or poll</div></div>
+      <div class="d-arrow-down">&#8595;</div>
+      <div class="d-bracket" style="border-color:rgba(245,158,11,.3);max-width:600px">
+        <span class="d-bracket-label" style="color:var(--orange)">Argo Rollouts Canary</span>
+        <div class="d-col" style="gap:.3rem">
+          <div class="d-row" style="gap:.5rem">
+            <div class="d-node n-cyan" style="flex:3"><div class="d-label">v1 (90% traffic)</div><div class="d-sub">Existing stable</div></div>
+            <div class="d-node n-orange" style="flex:1"><div class="d-label">v2 (10%)</div><div class="d-sub">Canary</div></div>
+          </div>
+          <div class="d-arrow-down" style="font-size:.7rem">&#8595; 5 min observe: p99 latency + error rate</div>
+          <div class="d-row" style="gap:1rem">
+            <div class="d-node n-green"><div class="d-label">&#9989; Healthy &#8594; Promote 100%</div></div>
+            <div class="d-node n-red"><div class="d-label">&#10060; Degraded &#8594; Auto-Rollback</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="g2">
+    <div class="card">
+      <h3>RBAC (Real Implementation)</h3>
+      <div class="tw"><table><thead><tr><th>Who</th><th>Role</th><th>Scope</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Platform team</strong></td><td>cluster-admin</td><td>Cluster</td></tr>
+        <tr><td><strong>App team</strong></td><td>Custom Role</td><td>Namespace</td></tr>
+        <tr><td><strong>CI deployer</strong></td><td>Deployer Role</td><td>Target NS</td></tr>
+        <tr><td><strong>Dashboards</strong></td><td>get/list/watch</td><td>Cluster</td></tr>
+      </tbody></table></div>
+      <p style="margin-top:.4rem"><strong>EKS:</strong> aws-auth ConfigMap. <strong>GKE:</strong> GCP IAM. <strong>AKS:</strong> Entra groups.</p>
+    </div>
+    <div class="card">
+      <h3>Ingress Controllers</h3>
+      <div class="tw"><table><thead><tr><th>Cloud</th><th>Controller</th><th>Creates</th></tr></thead>
+      <tbody>
+        <tr><td class="c-aws">EKS</td><td>AWS LB Controller</td><td>ALB with target groups</td></tr>
+        <tr><td class="c-gcp">GKE</td><td>GKE Ingress (default)</td><td>Google HTTP(S) LB</td></tr>
+        <tr><td class="c-az">AKS</td><td>AGIC</td><td>Azure App Gateway</td></tr>
+      </tbody></table></div>
+      <p style="margin-top:.4rem"><strong>cert-manager</strong> for automated TLS (Let's Encrypt). <strong>External DNS</strong> for auto Route53/Cloud DNS records.</p>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ===== SERVICE MESH ===== -->
+<section id="mesh">
+<div class="wrap">
+  <div class="sec-hdr">
+    <div class="ico" style="background:linear-gradient(135deg,var(--green),var(--cyan))">&#128279;</div>
+    <div><h2>Service Mesh &mdash; Istio</h2><p>mTLS, traffic routing, circuit breaking, multi-cluster</p></div>
+  </div>
+  <div class="diagram">
+    <div class="lbl">Istio Data Plane &mdash; How mTLS Works Between Pods</div>
+    <div class="d-col" style="margin-top:.75rem">
+      <div class="d-row" style="gap:2rem">
+        <div class="d-bracket" style="border-color:rgba(59,130,246,.3)">
+          <span class="d-bracket-label" style="color:var(--blue)">Pod A (Order Service)</span>
+          <div class="d-row" style="gap:.3rem">
+            <div class="d-node"><div class="d-label">App Container</div></div>
+            <div class="d-node n-cyan"><div class="d-label">Envoy Sidecar</div><div class="d-sub">SPIFFE cert</div></div>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.2rem">
+          <span style="font-size:.58rem;color:var(--green);font-weight:700">mTLS encrypted</span>
+          <span style="font-size:1.5rem;color:var(--green)">&#8596;</span>
+          <span style="font-size:.58rem;color:var(--green);font-weight:700">mutual auth</span>
+        </div>
+        <div class="d-bracket" style="border-color:rgba(59,130,246,.3)">
+          <span class="d-bracket-label" style="color:var(--blue)">Pod B (Payment Service)</span>
+          <div class="d-row" style="gap:.3rem">
+            <div class="d-node n-cyan"><div class="d-label">Envoy Sidecar</div><div class="d-sub">SPIFFE cert</div></div>
+            <div class="d-node"><div class="d-label">App Container</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="d-arrow-down">istiod pushes config to both sidecars</div>
+      <div class="d-node n-purple"><div class="d-label">istiod (Control Plane)</div><div class="d-sub">Certificate authority, config distribution, service discovery</div></div>
+    </div>
+  </div>
+  <div class="tw" style="margin-top:1rem">
+    <table><thead><tr><th>Feature</th><th>What</th><th>Interview Line</th></tr></thead>
+    <tbody>
+      <tr><td><strong>mTLS</strong></td><td>Pod-to-pod encrypted + mutual auth via SPIFFE</td><td>"Zero-trust east-west without app changes"</td></tr>
+      <tr><td><strong>Traffic routing</strong></td><td>VirtualService: 90/10 canary, header-match</td><td>"Shift 5% &#8594; 25% &#8594; 100% by error rate"</td></tr>
+      <tr><td><strong>Circuit breaking</strong></td><td>Eject unhealthy pods after N errors</td><td>"3 failures in 10s &#8594; eject 30s"</td></tr>
+      <tr><td><strong>Retries</strong></td><td>Auto-retry 5xx, configurable</td><td>"Retry 503, max 3, 25ms jitter"</td></tr>
+      <tr><td><strong>Multi-cluster</strong></td><td>Shared root CA, east-west gateway</td><td>"EKS pod calls GKE pod, mTLS end-to-end"</td></tr>
+    </tbody></table>
+  </div>
+</div>
+</section>
+
+<!-- ===== API PLATFORM ===== -->
+<section id="api">
+<div class="wrap">
+  <div class="sec-hdr">
+    <div class="ico" style="background:var(--green)">&#128279;</div>
+    <div><h2>API Platform &mdash; Apigee</h2><p>Your GCP production experience: proxies, shared flows, policies</p></div>
+  </div>
+  <div class="diagram">
+    <div class="lbl">Apigee Shared Flow Chain (Your Implementation)</div>
+    <div class="d-col" style="margin-top:.75rem">
+      <div class="d-node n-purple"><div class="d-label">Client Request</div></div>
+      <div class="d-arrow-down">&#8595;</div>
+      <div class="d-node n-gcp"><div class="d-label">Apigee Proxy (PreFlow)</div></div>
+      <div class="d-arrow-down">&#8595; FlowCallout</div>
+      <div class="d-bracket" style="border-color:rgba(239,68,68,.3);max-width:600px">
+        <span class="d-bracket-label" style="color:var(--red)">Shared Security Flow</span>
+        <div class="d-row" style="gap:.3rem;flex-wrap:wrap">
+          <div class="d-node n-red"><div class="d-label">OAuthV2</div><div class="d-sub">Validate token</div></div>
+          <div class="d-arrow-right">&#8594;</div>
+          <div class="d-node n-red"><div class="d-label">VerifyJWT</div><div class="d-sub">Sig, issuer, exp</div></div>
+          <div class="d-arrow-right">&#8594;</div>
+          <div class="d-node n-orange"><div class="d-label">SpikeArrest</div><div class="d-sub">100/s smoothed</div></div>
+          <div class="d-arrow-right">&#8594;</div>
+          <div class="d-node n-orange"><div class="d-label">Quota</div><div class="d-sub">Partners: 1K rpm<br>Internal: 10K rpm</div></div>
+          <div class="d-arrow-right">&#8594;</div>
+          <div class="d-node n-red"><div class="d-label">ThreatProtection</div><div class="d-sub">JSON depth/size</div></div>
+        </div>
+      </div>
+      <div class="d-arrow-down">&#8595;</div>
+      <div class="d-node n-gcp"><div class="d-label">Target: Backend GKE Service</div></div>
+      <div class="d-arrow-down">&#8595; PostFlow</div>
+      <div class="d-node n-purple"><div class="d-label">Response + X-Correlation-ID</div></div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ===== REMAINING SECTIONS (DATA, EVENTS, SECURITY, OBSERVE, AI) ===== -->
+<!-- These follow the same visual diagram pattern established above -->
+
+<section id="data">
+<div class="wrap">
+  <div class="sec-hdr">
+    <div class="ico" style="background:var(--orange)">&#128451;</div>
+    <div><h2>Data Platform</h2><p>Databases, warehouses, ETL &mdash; cross-cloud mapping</p></div>
+  </div>
+  <div class="tw">
+    <table><thead><tr><th>Type</th><th class="c-aws">AWS</th><th class="c-gcp">GCP</th><th class="c-az">Azure</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Relational</strong></td><td class="c-aws">RDS / Aurora</td><td class="c-gcp">Cloud SQL / AlloyDB / Spanner</td><td class="c-az">Azure SQL / PG Flexible</td></tr>
+      <tr><td><strong>NoSQL</strong></td><td class="c-aws">DynamoDB</td><td class="c-gcp">Firestore / Bigtable</td><td class="c-az">Cosmos DB</td></tr>
+      <tr><td><strong>Cache</strong></td><td class="c-aws">ElastiCache</td><td class="c-gcp">Memorystore</td><td class="c-az">Azure Cache for Redis</td></tr>
+      <tr><td><strong>Warehouse</strong></td><td class="c-aws">Redshift</td><td class="c-gcp">BigQuery</td><td class="c-az">Synapse</td></tr>
+      <tr><td><strong>ETL</strong></td><td class="c-aws">Glue (Spark)</td><td class="c-gcp">Dataflow (Beam)</td><td class="c-az">Data Factory</td></tr>
+      <tr><td><strong>Orchestration</strong></td><td class="c-aws">Step Functions / MWAA</td><td class="c-gcp">Cloud Composer (Airflow)</td><td class="c-az">Data Factory / Databricks</td></tr>
+    </tbody></table>
+  </div>
+</div>
+</section>
+
+<section id="events">
+<div class="wrap">
+  <div class="sec-hdr">
+    <div class="ico" style="background:linear-gradient(135deg,var(--cyan),var(--blue))">&#9889;</div>
+    <div><h2>Event-Driven Architecture</h2><p>The universal async pattern across clouds</p></div>
+  </div>
+  <div class="diagram">
+    <div class="lbl">Event Fan-Out Pattern (All Clouds)</div>
+    <div class="d-col" style="margin-top:.75rem">
+      <div class="d-node n-cyan"><div class="d-label">Order API</div><div class="d-sub">Commits to DB (sync)</div></div>
+      <div class="d-arrow-down">&#8595; emits "OrderPlaced" event</div>
+      <div class="d-node n-orange"><div class="d-label">Event Router</div><div class="d-sub">EventBridge / Eventarc / Event Grid</div></div>
+      <div class="d-arrow-down">&#8595; fan-out by rules</div>
+      <div class="d-row" style="gap:.5rem">
+        <div class="d-col">
+          <div class="d-node"><div class="d-label">Queue 1</div><div class="d-sub">Inventory</div></div>
+          <div class="d-arrow-down" style="font-size:.7rem">&#8595;</div>
+          <div class="d-node n-green"><div class="d-label">Consumer</div></div>
+        </div>
+        <div class="d-col">
+          <div class="d-node"><div class="d-label">Queue 2</div><div class="d-sub">Analytics</div></div>
+          <div class="d-arrow-down" style="font-size:.7rem">&#8595;</div>
+          <div class="d-node n-green"><div class="d-label">Consumer &#8594; BigQuery</div></div>
+        </div>
+        <div class="d-col">
+          <div class="d-node"><div class="d-label">Queue 3</div><div class="d-sub">AI</div></div>
+          <div class="d-arrow-down" style="font-size:.7rem">&#8595;</div>
+          <div class="d-node n-pink"><div class="d-label">LLM (Bedrock/Vertex)</div></div>
+        </div>
+        <div class="d-col">
+          <div class="d-node n-red"><div class="d-label">DLQ</div><div class="d-sub">Failed after 3 retries</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+
+<section id="security">
+<div class="wrap">
+  <div class="sec-hdr">
+    <div class="ico" style="background:linear-gradient(135deg,var(--red),var(--orange))">&#128737;</div>
+    <div><h2>Security Operations</h2><p>Zero-trust layers, SOAR vs XDR, incident response flow</p></div>
+  </div>
+  <div class="diagram" style="margin-bottom:1.25rem">
+    <div class="lbl">Zero-Trust Security Layers</div>
+    <div class="d-col" style="margin-top:.75rem">
+      <div class="d-node n-red" style="min-width:350px"><div class="d-label">&#127760; Perimeter</div><div class="d-sub">WAF + DDoS + Cloud Armor + Shield</div></div>
+      <div class="d-arrow-down">&#8595;</div>
+      <div class="d-node n-orange" style="min-width:300px"><div class="d-label">&#128274; Network</div><div class="d-sub">NetworkPolicies (Calico/Cilium), VPC SC, Private Endpoints</div></div>
+      <div class="d-arrow-down">&#8595;</div>
+      <div class="d-node n-purple" style="min-width:260px"><div class="d-label">&#128100; Identity</div><div class="d-sub">IRSA / Workload Identity / Workload ID + Istio mTLS</div></div>
+      <div class="d-arrow-down">&#8595;</div>
+      <div class="d-node n-cyan" style="min-width:220px"><div class="d-label">&#128230; Workload</div><div class="d-sub">OPA/Kyverno: no privileged, approved registries, resource limits</div></div>
+      <div class="d-arrow-down">&#8595;</div>
+      <div class="d-node n-green" style="min-width:180px"><div class="d-label">&#128451; Data</div><div class="d-sub">KMS encryption, External Secrets Operator, no creds in env</div></div>
+    </div>
+  </div>
+  <div class="diagram">
+    <div class="lbl">Incident Response Flow</div>
+    <div class="flow-h">
+      <div class="fs" style="border-color:var(--red)">&#128680; Detect (GuardDuty/Defender/SCC)</div><span class="fa">&#10132;</span>
+      <div class="fs" style="border-color:var(--orange)">&#128270; Triage (SIEM)</div><span class="fa">&#10132;</span>
+      <div class="fs" style="border-color:var(--purple)">&#128274; Contain (SOAR playbook)</div><span class="fa">&#10132;</span>
+      <div class="fs" style="border-color:var(--blue)">&#128269; Investigate</div><span class="fa">&#10132;</span>
+      <div class="fs" style="border-color:var(--cyan)">&#128736; Remediate</div><span class="fa">&#10132;</span>
+      <div class="fs" style="border-color:var(--green)">&#128203; Post-mortem</div>
+    </div>
+  </div>
+</div>
+</section>
+
+<section id="observe">
+<div class="wrap">
+  <div class="sec-hdr">
+    <div class="ico" style="background:linear-gradient(135deg,var(--pink),var(--purple))">&#128065;</div>
+    <div><h2>Observability</h2><p>Three pillars, OTel pipeline, SLO burn-rate alerting</p></div>
+  </div>
+  <div class="diagram" style="margin-bottom:1.25rem">
+    <div class="lbl">OpenTelemetry Collection Pipeline</div>
+    <div class="d-col" style="margin-top:.75rem">
+      <div class="d-node n-purple"><div class="d-label">Application (OTel SDK)</div><div class="d-sub">Traces + Metrics + Logs</div></div>
+      <div class="d-arrow-down">&#8595; OTLP</div>
+      <div class="d-node n-cyan"><div class="d-label">OTel Collector</div><div class="d-sub">Receivers &#8594; Processors &#8594; Exporters</div></div>
+      <div class="d-arrow-down">&#8595; fan-out</div>
+      <div class="d-row" style="gap:.5rem">
+        <div class="d-node n-blue"><div class="d-label">&#128200; Prometheus</div><div class="d-sub">Metrics (PromQL)</div></div>
+        <div class="d-node n-green"><div class="d-label">&#128203; Loki</div><div class="d-sub">Logs (LogQL)</div></div>
+        <div class="d-node n-orange"><div class="d-label">&#128279; Tempo</div><div class="d-sub">Traces</div></div>
+      </div>
+      <div class="d-arrow-down">&#8595;</div>
+      <div class="d-node n-pink"><div class="d-label">Grafana Dashboards</div><div class="d-sub">Golden signals + SLO burn-rate</div></div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>SLO Burn-Rate Alerting</h3>
+    <div class="g3" style="margin-top:.5rem">
+      <div><p><strong>SLI:</strong> success_requests / total</p><p><strong>SLO:</strong> 99.9% over 30 days</p><p><strong>Budget:</strong> 0.1% = 43.2 min/month</p></div>
+      <div><p style="color:var(--red)"><strong>14x burn / 1h &#8594; PAGE</strong></p><p style="color:var(--orange)"><strong>6x burn / 6h &#8594; TICKET</strong></p><p style="color:var(--text-3)"><strong>1x burn / 3d &#8594; INFO</strong></p></div>
+      <div><p>Replaces "latency &gt; 500ms" with business-aligned "we're burning reliability budget too fast."</p></div>
+    </div>
+  </div>
+</div>
+</section>
+
+<section id="ai">
+<div class="wrap">
+  <div class="sec-hdr">
+    <div class="ico" style="background:linear-gradient(135deg,var(--purple),var(--pink))">&#129302;</div>
+    <div><h2>AI / RAG Platform</h2><p>Bedrock, Vertex AI, Azure OpenAI, RAG pipelines, MCP, GPU</p></div>
+  </div>
+  <div class="diagram" style="margin-bottom:1.25rem">
+    <div class="lbl">RAG Pipeline &mdash; Visual Flow</div>
+    <div class="d-col" style="margin-top:.75rem">
+      <div class="d-bracket" style="border-color:rgba(139,92,246,.3);max-width:700px">
+        <span class="d-bracket-label" style="color:var(--purple)">1. INGEST (Offline)</span>
+        <div class="flow-h">
+          <div class="fs" style="border-color:var(--purple)">&#128196; Documents</div><span class="fa">&#10132;</span>
+          <div class="fs" style="border-color:var(--blue)">&#9986; Chunk (500-1K tokens)</div><span class="fa">&#10132;</span>
+          <div class="fs" style="border-color:var(--cyan)">&#128300; Embed (Titan/Vertex)</div><span class="fa">&#10132;</span>
+          <div class="fs" style="border-color:var(--green)">&#128451; Vector DB (pgvector)</div>
+        </div>
+      </div>
+      <div class="d-arrow-down" style="margin:.5rem 0">&#8595;</div>
+      <div class="d-bracket" style="border-color:rgba(16,185,129,.3);max-width:700px">
+        <span class="d-bracket-label" style="color:var(--green)">2. QUERY (Real-time)</span>
+        <div class="flow-h">
+          <div class="fs" style="border-color:var(--pink)">&#128172; User Question</div><span class="fa">&#10132;</span>
+          <div class="fs" style="border-color:var(--cyan)">Embed query</div><span class="fa">&#10132;</span>
+          <div class="fs" style="border-color:var(--green)">Top-K search</div><span class="fa">&#10132;</span>
+          <div class="fs" style="border-color:var(--orange)">Prompt + chunks</div><span class="fa">&#10132;</span>
+          <div class="fs" style="border-color:var(--pink)">&#129302; LLM Answer</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="tw">
+    <table><thead><tr><th>Concern</th><th class="c-aws">AWS</th><th class="c-gcp">GCP</th><th class="c-az">Azure</th></tr></thead>
+    <tbody>
+      <tr><td><strong>LLM API</strong></td><td class="c-aws">Bedrock (Claude, Titan, Llama)</td><td class="c-gcp">Vertex AI (Gemini, PaLM)</td><td class="c-az">Azure OpenAI (GPT-4o)</td></tr>
+      <tr><td><strong>Embeddings</strong></td><td class="c-aws">Titan Embeddings</td><td class="c-gcp">text-embedding-005</td><td class="c-az">text-embedding-ada-002</td></tr>
+      <tr><td><strong>Vector DB</strong></td><td class="c-aws">OpenSearch k-NN, pgvector</td><td class="c-gcp">AlloyDB vector, Matching Engine</td><td class="c-az">AI Search (vector), pgvector</td></tr>
+      <tr><td><strong>GPU</strong></td><td class="c-aws">p5 (H100), g5 (A10G)</td><td class="c-gcp">a3 (H100), a2 (A100)</td><td class="c-az">ND (A100), NC (V100)</td></tr>
+      <tr><td><strong>Private access</strong></td><td class="c-aws">PrivateLink</td><td class="c-gcp">PSC</td><td class="c-az">Private Endpoint</td></tr>
+    </tbody></table>
+  </div>
+</div>
+</section>
+
+<!-- ===== SCENARIOS ===== -->
+<section id="scenarios">
+<div class="wrap">
+  <div class="sec-hdr">
+    <div class="ico" style="background:linear-gradient(135deg,var(--orange),var(--red))">&#127919;</div>
+    <div><h2>Scenario Walkthroughs</h2><p>Real-world scenarios with tabbed AWS / GCP / Azure approaches</p></div>
+  </div>
+
+  <!-- Scenario 1: Deploy a microservice -->
+  <div class="scenario" style="margin-bottom:1.25rem">
+    <div class="scenario-hdr">
+      <div class="s-num">1</div>
+      <h3>"Deploy a new microservice to production"</h3>
+    </div>
+    <div class="scenario-body">
+      <div class="cloud-tabs">
+        <button class="active" data-cloud="aws">AWS (EKS)</button>
+        <button data-cloud="gcp">GCP (GKE)</button>
+        <button data-cloud="azure">Azure (AKS)</button>
+      </div>
+      <div class="tab-panel active" data-cloud="aws">
+        <div class="flow-h">
+          <div class="fs" style="border-color:var(--aws)">Docker build</div><span class="fa">&#10132;</span>
+          <div class="fs" style="border-color:var(--aws)">Push to ECR</div><span class="fa">&#10132;</span>
+          <div class="fs" style="border-color:var(--aws)">Helm chart + values/prd.yaml</div><span class="fa">&#10132;</span>
+          <div class="fs" style="border-color:var(--aws)">ArgoCD sync</div><span class="fa">&#10132;</span>
+          <div class="fs" style="border-color:var(--aws)">Karpenter provisions node</div><span class="fa">&#10132;</span>
+          <div class="fs" style="border-color:var(--aws)">ALB routes traffic</div><span class="fa">&#10132;</span>
+          <div class="fs" style="border-color:var(--green)">Argo Rollouts canary 10%</div>
+        </div>
+      </div>
+      <div class="tab-panel" data-cloud="gcp">
+        <div class="flow-h">
+          <div class="fs" style="border-color:var(--gcp)">Docker build</div><span class="fa">&#10132;</span>
+          <div class="fs" style="border-color:var(--gcp)">Push to Artifact Registry</div><span class="fa">&#10132;</span>
+          <div class="fs" style="border-color:var(--gcp)">Cloud Build pipeline</div><span class="fa">&#10132;</span>
+          <div class="fs" style="border-color:var(--gcp)">GKE deployment</div><span class="fa">&#10132;</span>
+          <div class="fs" style="border-color:var(--gcp)">Workload Identity bound</div><span class="fa">&#10132;</span>
+          <div class="fs" style="border-color:var(--gcp)">Apigee proxy configured</div>
+        </div>
+      </div>
+      <div class="tab-panel" data-cloud="azure">
+        <div class="flow-h">
+          <div class="fs" style="border-color:var(--az)">Docker build</div><span class="fa">&#10132;</span>
+          <div class="fs" style="border-color:var(--az)">Push to ACR</div><span class="fa">&#10132;</span>
+          <div class="fs" style="border-color:var(--az)">Azure Pipelines</div><span class="fa">&#10132;</span>
+          <div class="fs" style="border-color:var(--az)">AKS deployment</div><span class="fa">&#10132;</span>
+          <div class="fs" style="border-color:var(--az)">Managed Identity</div><span class="fa">&#10132;</span>
+          <div class="fs" style="border-color:var(--az)">App Gateway Ingress</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scenario 2: 2 AM incident -->
+  <div class="scenario" style="margin-bottom:1.25rem">
+    <div class="scenario-hdr">
+      <div class="s-num">2</div>
+      <h3>"Production is down at 2 AM &mdash; investigate and fix"</h3>
+    </div>
+    <div class="scenario-body">
+      <div class="flow-h">
+        <div class="fs" style="border-color:var(--red)">&#128680; PagerDuty alert</div><span class="fa">&#10132;</span>
+        <div class="fs" style="border-color:var(--pink)">Check SLO burn rate</div><span class="fa">&#10132;</span>
+        <div class="fs" style="border-color:var(--purple)">Grafana dashboard (RED)</div><span class="fa">&#10132;</span>
+        <div class="fs" style="border-color:var(--blue)">Distributed trace (OTel)</div><span class="fa">&#10132;</span>
+        <div class="fs" style="border-color:var(--cyan)">Identify slow service</div><span class="fa">&#10132;</span>
+        <div class="fs" style="border-color:var(--orange)">Check logs (Loki/CW)</div><span class="fa">&#10132;</span>
+        <div class="fs" style="border-color:var(--green)">Fix: Argo Rollouts rollback or scale</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scenario 3: New cloud account -->
+  <div class="scenario">
+    <div class="scenario-hdr">
+      <div class="s-num">3</div>
+      <h3>"Set up a new cloud account/project from scratch"</h3>
+    </div>
+    <div class="scenario-body">
+      <div class="flow-h">
+        <div class="fs" style="border-color:var(--purple)">1. Identity (SSO/OIDC)</div><span class="fa">&#10132;</span>
+        <div class="fs" style="border-color:var(--purple)">2. Org structure (OU/Folder/MG)</div><span class="fa">&#10132;</span>
+        <div class="fs" style="border-color:var(--blue)">3. Network (VPC/VNet + NAT)</div><span class="fa">&#10132;</span>
+        <div class="fs" style="border-color:var(--cyan)">4. IAM (groups &#8594; roles)</div><span class="fa">&#10132;</span>
+        <div class="fs" style="border-color:var(--orange)">5. Data (DB + cache + storage)</div><span class="fa">&#10132;</span>
+        <div class="fs" style="border-color:var(--green)">6. Compute (K8s + serverless)</div><span class="fa">&#10132;</span>
+        <div class="fs" style="border-color:var(--pink)">7. Observe + secure + CI/CD</div>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ===== INTERVIEW SECTION ===== -->
+<section id="interviews">
+<div class="wrap">
+  <div class="sec-hdr">
+    <div class="ico" style="background:linear-gradient(135deg,var(--cyan),var(--green))">&#127891;</div>
+    <div><h2>Interview Preparation</h2><p>Scripted answers, Q&amp;As, honest framing, common mistakes</p></div>
+  </div>
+
+  <div class="card" style="border-left:3px solid var(--cyan);margin-bottom:1rem">
+    <h3 style="color:var(--cyan)">90-Second Answer</h3>
+    <p>"My deepest hands-on is <strong>AWS</strong>: ITOPS (40+ accounts, OUs, SCPs), LeaderTools (EKS + Karpenter + ArgoCD), Power of 3 (Helm + HPA + PDB). On <strong>GCP</strong>: Apigee proxies (OAuth2/JWT/SpikeArrest), GKE via Terraform, Firebase Crashlytics migration, Cloud Composer ETL. For <strong>Azure</strong>: deep architectural fluency &mdash; MGs, Azure Policy, hub-spoke, AKS, CAF. Same patterns, different names. OIDC everywhere &mdash; no long-lived keys."</p>
+  </div>
+
+  <div class="card" style="border-left:3px solid var(--red);margin-bottom:1rem">
+    <h3 style="color:var(--red)">10 Mistakes to Avoid</h3>
+    <div class="g2" style="margin-top:.5rem">
+      <ul>
+        <li>"I know all three equally" &mdash; nobody believes it</li>
+        <li>Service names without patterns &mdash; say "event bus" first</li>
+        <li>Skipping governance &mdash; signals no enterprise experience</li>
+        <li>Long-lived credentials &mdash; always say OIDC / workload identity</li>
+        <li>No state locking &mdash; signals solo work</li>
+      </ul>
+      <ul>
+        <li>Over-engineering &mdash; Kafka when Pub/Sub suffices</li>
+        <li>Ignoring cost &mdash; mention Karpenter, Spot, lifecycle</li>
+        <li>No observability story &mdash; "how do you know at 2 AM?"</li>
+        <li>AI as magic &mdash; know RAG vs fine-tuning, when GPU</li>
+        <li>Generic answers &mdash; anchor to a real project</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card" style="border-left:3px solid var(--purple)">
+    <h3 style="color:var(--purple)">Honest Framing</h3>
+    <p>"My production depth is AWS. On GCP, direct production: Apigee, GKE, Firebase, Composer. For Azure, I've studied deeply and can map every pattern. What makes me effective across clouds isn't memorizing names &mdash; it's understanding <strong>the pattern, the trade-offs, and the operational concerns</strong>."</p>
+  </div>
+</div>
+</section>
+
+<!-- ===== FOOTER ===== -->
+<footer style="text-align:center;padding:2rem;border-top:1px solid var(--border);color:var(--text-3);font-size:.72rem">
+  <p><strong>Multi-Cloud Architecture Command Center</strong> &mdash; Kowshik Sakinala</p>
+  <p>ITOPS | LeaderTools | Power of 3 | GCP Platform | AWS (deep) | GCP (production) | Azure (fluent)</p>
+  <p style="margin-top:.3rem">Press <kbd style="background:var(--bg-3);padding:.1rem .3rem;border-radius:3px;border:1px solid var(--border)">Ctrl+K</kbd> to search &bull; Keep adding concepts one by one</p>
+</footer>
+
+<script src="js/app.js"></script>
+</body>
+</html>
